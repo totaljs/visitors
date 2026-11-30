@@ -1,0 +1,10 @@
+{
+	"user": {
+		"id": "admin",
+		"name": "John Connor",
+		"login": "admin",
+		"password": "b204421f3aa0f5bff0ee36f2d9dbdd97d8fd1949f83633b57d219cea38f416ae",
+		"sa": true,
+		"salt": "Zv6KCWEaE0"
+	}
+}

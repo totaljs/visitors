@@ -1,0 +1,383 @@
+<style>
+	.CLASS .vbody { max-width: 1200px; margin: 0 auto; }
+	.CLASS .card { padding: 16px; border: 1px solid #E5E5E5; border-radius: var(--radius); background: #FFF; }
+	.CLASS .card h3 { margin: 0 0 12px; font-size: 14px; }
+	.CLASS .card h3 i { margin-right: 6px; color: #666; }
+	.CLASS .card h3 .sub { margin-left: 4px; font-weight: normal; color: #888; font-size: 12px; }
+	.CLASS .block12 { margin-bottom: 12px; }
+	.CLASS .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+	.CLASS .top { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 12px; margin-bottom: 12px; align-items: start; }
+	.CLASS .now { text-align: center; padding: 6px 0 14px; }
+	/* The donut in the middle of its card, without a card of its own */
+	.CLASS .top .ui-sharechart { border: 0; padding: 0; box-shadow: none; background: transparent; }
+	.CLASS .top .ui-sharechart-content { justify-content: center; }
+	.CLASS .top .ui-sharechart-donut { margin: 0 auto; }
+	.CLASS .top .ui-sharechart-legend { flex: 1 1 100%; }
+	.CLASS .now b { display: block; font-size: 52px; line-height: 1.1; }
+	.CLASS .now span { color: #555; font-size: 13px; }
+	.CLASS .rows { margin: 0; padding: 0; list-style: none; }
+	.CLASS .rows li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #F0F0F0; font-size: 13px; }
+	.CLASS .rows li:last-child { border-bottom: 0; }
+	.CLASS .rows li .sq { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+	.CLASS .rows li b { margin-left: auto; font-weight: 600; }
+	.CLASS .rows li small { color: #888; min-width: 52px; text-align: right; }
+	.CLASS .rows li small.up { color: #15803D; }
+	.CLASS .rows li small.down { color: #B91C1C; }
+	.CLASS .split { display: flex; height: 22px; border-radius: var(--radius); overflow: hidden; margin-top: 10px; font-size: 11px; color: #FFF; }
+	.CLASS .split div { display: flex; align-items: center; padding: 0 8px; white-space: nowrap; overflow: hidden; min-width: 0; }
+	.CLASS .boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+	/* Every cell in one line, cut with … when it does not fit, so no text goes over the next column; a narrow window
+	   scrolls the table sideways */
+	.CLASS .livetable { overflow-x: auto; }
+	.CLASS .livetable .ui-table-headcontainer, .CLASS .livetable .ui-table-container { min-width: 640px; }
+	.CLASS .livetable td { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.CLASS .livetable .code { font-family: monospace; font-size: 11px; background: #F0F0F0; border-radius: 3px; padding: 1px 4px; color: #555; }
+	.CLASS .livetable .new { font-size: 10px; background: #16A34A; color: #FFF; border-radius: 3px; padding: 1px 5px; margin-right: 4px; }
+	.CLASS .livetable .path { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: bottom; }
+	.CLASS .livetable .gray { color: #888; }
+	.CLASS .years { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+	.CLASS .years button { border: 1px solid transparent; background: transparent; border-radius: var(--radius); padding: 4px 10px; font-size: 12px; cursor: pointer; color: var(--color); }
+	.CLASS .years button.selected { border-color: #DDD; background: #F5F5F5; color: #000; font-weight: bold; }
+	.CLASS .years button:focus-visible { outline: 2px solid var(--color); outline-offset: 1px; }
+	.CLASS .totals { display: flex; justify-content: space-between; color: #555; font-size: 12px; margin-top: 4px; }
+	.CLASS .nodata { padding: 40px 20px; text-align: center; color: gray; }
+	.CLASS .nodata .code { display: inline-block; margin-top: 10px; padding: 8px 10px; border-radius: var(--radius); background: rgba(0,0,0,0.05); font-size: 12px; }
+	/* The period: buttons in the middle above the cards, the chosen one marked */
+	.CLASS .ranges { display: flex; justify-content: center; }
+	.CLASS .ranges button.selected { background-color: #EEE; font-weight: bold; color: #000; }
+	.CLASS .extend { display: flex; align-items: center; gap: 6px; margin-right: 6px; }
+	.CLASS .extend:empty { display: none; }
+	@media(max-width: 1000px) {
+		.CLASS .top, .CLASS .two, .CLASS .boxes { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>
+
+<ui-plugin config="aclass:1">
+
+	<!-- The buttons of the page in the top bar, next to the breadcrumb (the name of the site is in the breadcrumb) -->
+	<div class="toolbar pin">
+		<button class="exec" data-exec="?/refresh"><i class="ti ti-refresh"></i>@(Refresh)</button>
+	</div>
+
+	<ui-component name="viewbox" path="*page" config="parent:window;scrollbar:1;scrollbarshadow:1;margin:60">
+		<div class="padding vbody">
+
+			<ui-bind path="?.empty" config="show" class="hidden block">
+				<div class="nodata">
+					<div><i class="ti ti-chart-line" style="font-size:30px"></i></div>
+					<p>@(No visits in this period yet. Put this line at the bottom of the pages of the site, only once:)</p>
+					<ui-bind path="?.script" config="text" class="code"></ui-bind>
+				</div>
+			</ui-bind>
+
+			<ui-component name="tabmenu" path="?.range" config="selector:button;attr:range" class="ranges toolbar m" role="group" aria-label="@(Period)">
+				<button class="exec" data-exec="?/range" data-range="24h">@(24 hours)</button><button class="exec" data-exec="?/range" data-range="7d">@(7 days)</button><button class="exec" data-exec="?/range" data-range="30d">@(30 days)</button><button class="exec" data-exec="?/range" data-range="12m">@(12 months)</button>
+			</ui-component>
+
+			<div class="top">
+
+				<!-- Now, where the visits come from, and the devices -->
+				<div class="card">
+					<ui-bind path="?.now" config="template" class="now block" aria-live="polite">
+						<script type="text/html"><b>{{ value.count }}</b><span>{{ value.text }}</span></script>
+					</ui-bind>
+					<ui-component name="sharechart" path="?.sources" config="type:donut;style:none;size:220;thickness:28;caption:@(visits);limit:8;sort:false">@(Visits by source)</ui-component>
+					<ui-bind path="?.devices" config="template" class="block mt10">
+						<script type="text/html">
+							<ul class="rows">
+							{{ foreach m in value }}
+							<li><i class="{{ m.icon }}" aria-hidden="true"></i>{{ m.name }}<b>{{ m.text }}</b><small>{{ m.pct }} %</small></li>
+							{{ end }}
+							</ul>
+						</script>
+					</ui-bind>
+				</div>
+
+				<div>
+					<div class="boxes">
+						<div class="card">
+							<h3><i class="ti ti-globe"></i>@(Sources) <ui-bind path="?.periodname" config="text" class="sub"></ui-bind></h3>
+							<ui-bind path="?.sourcerows" config="template" class="block">
+								<script type="text/html">
+									<ul class="rows">
+									{{ foreach m in value }}
+									<li><span class="sq" style="background:{{ m.color }}" aria-hidden="true"></span>{{ m.name }}<b>{{ m.text }}</b><small>{{ m.pct }} %</small></li>
+									{{ end }}
+									</ul>
+								</script>
+							</ui-bind>
+						</div>
+						<div class="card">
+							<h3><i class="ti ti-users"></i>@(Statistics) <ui-bind path="?.periodname" config="text" class="sub"></ui-bind></h3>
+							<ui-bind path="?.stats" config="template" class="block">
+								<script type="text/html">
+									<ul class="rows">
+									{{ foreach m in value }}
+									<li>{{ m.name }}<b>{{ m.text }}</b><small class="{{ m.cls }}">{{ m.change }}</small></li>
+									{{ end }}
+									</ul>
+								</script>
+							</ui-bind>
+						</div>
+					</div>
+
+					<!-- The last page views, in memory only: the visitor is a code that changes every day, never an address -->
+					<ui-component name="table" path="?.livetable" config="highlight:0;border:0;noborder:1" class="card livetable" aria-label="@(Visits now)">
+						<script type="text/html" data-head="@(Type),@(Page),@(Device),@(Visitor),@(Time)" data-size="170px,0,190px,70px,70px" data-align="0,0,0,0,2"><tr><td title="{{ type }}">{{ if isnew }}<span class="new">+@(new)</span>{{ fi }}{{ type }}</td><td><span class="path" title="{{ path }}">{{ path }}</span></td><td class="gray"><i class="{{ icon }} mr5" aria-hidden="true"></i>{{ client }}</td><td><span class="code">{{ visitor }}</span></td><td class="gray">{{ time }}</td></tr></script>
+						<script type="text/html" data-type="empty">@(Nobody on the site right now.)</script>
+					</ui-component>
+				</div>
+
+			</div>
+
+			<!-- A year by month -->
+			<div class="card block12">
+				<ui-bind path="?.year" config="template" class="years" role="group" aria-label="@(Year)">
+					<script type="text/html">
+						{{ foreach m in value.years }}
+						<button class="exec{{ if m === value.year }} selected{{ fi }}" data-exec="?/year" data-year="{{ m }}" aria-pressed="{{ if m === value.year }}true{{ else }}false{{ fi }}"><i class="ti ti-calendar mr5" aria-hidden="true"></i>{{ m }}</button>
+						{{ end }}
+					</script>
+				</ui-bind>
+				<div class="two" style="margin-bottom:0">
+					<div>
+						<ui-component name="timechart" path="?.yearvisits" config="type:bar;style:none;height:240;curve:false">@(Visits and visitors)</ui-component>
+						<ui-bind path="?.yeartotals.visits" config="text" class="totals"></ui-bind>
+					</div>
+					<div>
+						<ui-component name="timechart" path="?.yeardevices" config="type:bar;style:none;height:240;curve:false">@(Page views on desktop and on phones)</ui-component>
+						<ui-bind path="?.yeartotals.devices" config="text" class="totals"></ui-bind>
+					</div>
+				</div>
+				<ui-bind path="?.yearsplit" config="template" class="block">
+					<script type="text/html">
+						<div class="split" role="img" aria-label="@(Where the visits of the year came from)">
+						{{ foreach m in value }}
+						<div style="width:{{ m.pct }}%;background:{{ m.color }}" title="{{ m.name }}: {{ m.pct }} %">{{ if m.pct >= 9 }}{{ m.name }} {{ m.pct }} %{{ fi }}</div>
+						{{ end }}
+						</div>
+					</script>
+				</ui-bind>
+			</div>
+
+			<div class="block12">
+				<ui-component name="timechart" path="?.chart" config="type:area;height:260">@(Page views and visitors)</ui-component>
+			</div>
+
+			<div class="two">
+				<ui-component name="statstable" path="?.pages" config="search:@(Find a page);limit:10;more:@(Show all);less:@(Show less);sort:views desc">@(Pages)</ui-component>
+				<ui-component name="rankchart" path="?.referrers" config="limit:10;more:@(Show all);less:@(Show less)">@(Where they come from)</ui-component>
+			</div>
+
+			<div class="block12">
+				<ui-component name="worldmap" path="?.countries" config="list:https://cdn.componentator.com/j-worldmap.json">@(Visitors by country)</ui-component>
+			</div>
+
+			<div class="block12">
+				<ui-component name="heatmap" path="?.heatmap" config="type:week">@(Page views by day and hour)</ui-component>
+			</div>
+
+			<div class="two">
+				<ui-component name="sharechart" path="?.browsers" config="caption:@(page views)">@(Browsers)</ui-component>
+				<ui-component name="rankchart" path="?.languages" config="limit:8;more:@(Show all);less:@(Show less)">@(Languages)</ui-component>
+			</div>
+
+		</div>
+	</ui-component>
+</ui-plugin>
+
+<script>
+	PLUGIN(function(exports) {
+
+		var range = CACHE('webmetrics_range') || '7d';
+		var year = 0;
+		var timer = null;
+		var lastlive = [];
+		var DEVICES = { desktop: ['@(Desktop)', 'ti ti-desktop'], tablet: ['@(Tablet)', 'ti ti-tablet'], mobile: ['@(Mobile)', 'ti ti-mobile'] };
+		var RANGES = { '24h': '@(24 hours)', '7d': '@(7 days)', '30d': '@(30 days)', '12m': '@(12 months)' };
+		// Each source with its fixed colour (the same everywhere): the name in the lists and the type of a visit in the table
+		var SOURCES = {
+			social: ['@(From social networks)', '#3B82F6', '@(Social network)'],
+			ads: ['@(From adverts)', '#F97316', '@(Advert)'],
+			search: ['@(From search engines)', '#22C55E', '@(Search engine)'],
+			ai: ['@(From AI apps)', '#14B8A6', '@(AI app)'],
+			web: ['@(From other websites)', '#9CA3AF', '@(Website)'],
+			direct: ['@(Direct visitors)', '#8B5CF6', '@(Direct visitor)']
+		};
+		var ORDER = ['social', 'ads', 'search', 'ai', 'web', 'direct'];
+
+		var language = () => document.documentElement.lang || 'en';
+		var num = (value, decimals) => new Intl.NumberFormat(language(), { maximumFractionDigits: decimals || 0 }).format(value || 0);
+		var pct = (part, total) => total ? Math.round(100 * part / total) : 0;
+
+		exports.reload = function() {
+			exports.set('script', '<script src="' + location.origin + '/x.min.js" async defer></' + 'script>');
+			exports.drawrange();
+			year = 0;
+			exports.refresh();
+			// Other plugins add their buttons to the top bar: ON('visits_detail', function(element, id) {})
+			var extend = exports.element.find('.extend').empty();
+			EMIT('visits_detail', extend, NAV.params[0]);
+			// The visits now every 5 seconds while the page is open
+			clearInterval(timer);
+			timer = setInterval(exports.live, 5000);
+		};
+
+		exports.hide = function() {
+			clearInterval(timer);
+			timer = null;
+		};
+
+		// The component tabmenu marks the button of the period
+		exports.drawrange = function() {
+			exports.set('range', range);
+			exports.set('periodname', RANGES[range]);
+			exports.element.find('.ranges button').each(function() {
+				$(this).attr('aria-pressed', $(this).attrd('range') === range);
+			});
+		};
+
+		exports.range = function(el) {
+			range = el.attrd('range');
+			CACHE('webmetrics_range', range, '5 years');
+			exports.drawrange();
+			exports.refresh();
+		};
+
+		exports.year = function(el) {
+			year = +el.attrd('year');
+			exports.loadyear();
+		};
+
+		exports.refresh = function(el) {
+			el && el.find && el.find('i').aclass('ti-spin').rclass('ti-spin', 1000);
+			var id = NAV.params[0];
+			exports.tapi('Visits|read ERROR', { id: id, range: range }, function(response) {
+				BREADCRUMB.add('@(Visitors)', '/visitors/')(response.site.name, NAV.url);
+				exports.draw(response);
+			});
+			exports.loadyear();
+			exports.live();
+		};
+
+		// The visitors now (the last 5 minutes) and the last page views
+		exports.live = function() {
+			var id = NAV.params[0];
+			if (!id || !exports.element.is(':visible'))
+				return;
+			exports.tapi('Visits|live', { id: id }, function(response) {
+				if (!(response instanceof Array))
+					return;
+				lastlive = response;
+				exports.drawlive();
+			});
+		};
+
+		exports.drawlive = function() {
+			var now = Date.now();
+			var codes = {};
+			lastlive.forEach(item => item.time > now - 5 * 60000 && (codes[item.visitor] = 1));
+			var count = Object.keys(codes).length;
+			var last = lastlive[0];
+			var ago = last ? Math.max(0, Math.round((now - last.time) / 1000)) : 0;
+			var agotext = !last ? '@(Nobody yet)' : ago < 60 ? ago + ' @(seconds ago)' : ago < 3600 ? Math.round(ago / 60) + ' @(minutes ago)' : new Date(last.time).format('d MMM HH:mm');
+			exports.set('now', { count: count, text: (count === 1 ? '@(visitor now)' : '@(visitors now)') + ' · @(last visit:) ' + agotext });
+			exports.set('livetable', lastlive.slice(0, 20).map(function(item) {
+				var device = DEVICES[item.device] || ['', 'ti ti-globe'];
+				return {
+					type: item.source ? (SOURCES[item.source] || SOURCES.web)[2] : '@(Browsing)',
+					isnew: item.isnew,
+					path: item.path,
+					icon: device[1],
+					client: [item.os, item.browser].filter(Boolean).join(' · '),
+					visitor: item.visitor || '',
+					time: new Date(item.time).format('HH:mm:ss')
+				};
+			}));
+		};
+
+		// A year by month: visits and visitors, desktop and phones, and where the visits came from
+		exports.loadyear = function() {
+			exports.tapi('Visits|year ERROR', { id: NAV.params[0], year: year || undefined }, function(data) {
+				year = data.year;
+				exports.set('year', { year: data.year, years: data.years });
+				var labels = data.months.map(item => new Date(Date.UTC(data.year, item.month, 1)).toLocaleDateString(language(), { month: 'short', timeZone: 'UTC' }));
+				exports.set('yearvisits', { labels: labels, series: [{ name: '@(Visits)', data: data.months.map(item => item.visits) }, { name: '@(Visitors)', data: data.months.map(item => item.visitors) }] });
+				exports.set('yeardevices', { labels: labels, series: [{ name: '@(Desktop)', data: data.months.map(item => item.desktop) }, { name: '@(Phones and tablets)', data: data.months.map(item => item.mobile) }] });
+				var sum = key => data.months.reduce((n, item) => n + item[key], 0);
+				exports.set('yeartotals', { visits: num(sum('visits')) + ' @(visits) · ' + num(sum('visitors')) + ' @(visitors)', devices: num(sum('desktop')) + ' @(on desktop) · ' + num(sum('mobile')) + ' @(on phones and tablets)' });
+				var total = data.sources.reduce((n, item) => n + item.value, 0);
+				exports.set('yearsplit', ORDER.map(function(key) {
+					var item = data.sources.find(s => s.name === key);
+					return { name: SOURCES[key][0], color: SOURCES[key][1], pct: item ? pct(item.value, total) : 0 };
+				}).filter(item => item.pct > 0));
+			});
+		};
+
+		exports.draw = function(data) {
+			var before = data.before;
+			var views = data.series.map(p => p[1]);
+			var visitors = data.series.map(p => p[2]);
+
+			exports.set('data', data);
+			exports.set('empty', !data.views);
+
+			// Where the visits come from: the donut and the list, each source always with its colour
+			var total = data.sources.reduce((n, item) => n + item.value, 0);
+			var bykey = {};
+			data.sources.forEach(item => bykey[item.name] = item.value);
+			exports.set('sources', ORDER.filter(key => bykey[key]).map(key => ({ name: SOURCES[key][0], value: bykey[key], color: SOURCES[key][1] })));
+			exports.set('sourcerows', ORDER.map(key => ({ name: SOURCES[key][0], color: SOURCES[key][1], text: num(bykey[key]), pct: pct(bykey[key] || 0, total) })));
+
+			// The devices of the period
+			var dtotal = data.devices.reduce((n, item) => n + item.value, 0);
+			// Always the three kinds, also with 0
+			var bydevice = {};
+			data.devices.forEach(item => bydevice[item.name] = item.value);
+			exports.set('devices', ['desktop', 'mobile', 'tablet'].map(key => ({ name: DEVICES[key][0], icon: DEVICES[key][1], text: num(bydevice[key]), pct: pct(bydevice[key] || 0, dtotal) })));
+
+			// The numbers of the period, with the change against the period before
+			var change = function(now, then, goodup) {
+				if (!before || !then)
+					return { change: '', cls: '' };
+				var value = Math.round(100 * (now - then) / then);
+				return { change: (value > 0 ? '+' : '') + value + ' %', cls: !value ? '' : (value > 0) === (goodup !== false) ? 'up' : 'down' };
+			};
+			exports.set('stats', [
+				Object.assign({ name: '@(Page views)', text: num(data.views) }, change(data.views, before && before.views)),
+				Object.assign({ name: '@(Visits)', text: num(data.visits) }, { change: '', cls: '' }),
+				Object.assign({ name: '@(Visitors)', text: num(data.visitors) }, change(data.visitors, before && before.visitors)),
+				Object.assign({ name: '@(Pages per visitor)', text: num(data.visitors ? data.views / data.visitors : 0, 1) }, { change: '', cls: '' }),
+				Object.assign({ name: '@(Load time)', text: data.ms ? num(data.ms) + ' ms' : '—' }, change(data.ms, before && before.ms, false))
+			]);
+
+			exports.set('chart', { labels: data.series.map(p => new Date(p[0])), series: [{ name: '@(Page views)', data: views }, { name: '@(Visitors)', data: visitors }] });
+			exports.set('pages', { columns: [{ id: 'path', name: '@(Page)', type: 'text' }, { id: 'title', name: '@(Title)', type: 'text', hidden: true }, { id: 'views', name: '@(Views)', type: 'number', bar: true }], rows: data.pages });
+			exports.set('referrers', data.referrers);
+			exports.set('browsers', data.browsers);
+			exports.set('languages', data.languages.map(function(item) {
+				var name = item.name;
+				try {
+					name = new Intl.DisplayNames([language()], { type: 'language' }).of(item.name) || item.name;
+				} catch (e) {}
+				return { name: name, value: item.value };
+			}));
+
+			// The visitors by country ({ code: visitors }), without the visitors of no known country
+			var countries = {};
+			for (var code in data.countries || {})
+				code && (countries[code] = data.countries[code]);
+			exports.set('countries', countries);
+
+			// The heatmap in the time of this browser: 7 days (Sunday first, as Date.getDay()) of 24 hours
+			var week = [];
+			for (var d = 0; d < 7; d++)
+				week.push(new Array(24).fill(0));
+			data.hours.forEach(function(item) {
+				var date = new Date(item[0]);
+				week[date.getDay()][date.getHours()] += item[1];
+			});
+			exports.set('heatmap', { data: week });
+		};
+	});
+</script>

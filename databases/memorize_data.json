@@ -1,0 +1,166 @@
+{
+	"config": {
+		"name": "WebMetrics",
+		"op": false,
+		"ai_browser": true,
+		"ai_url": "",
+		"ai_key": "",
+		"ai_model": ""
+	},
+	"banners": {
+		"Jb5MJK1cl61f": {
+			"id": "Jb5MJK1cl61f",
+			"name": "Blog sidebar",
+			"note": "Next to the articles of the blog",
+			"size": "300x250",
+			"icon": "ti ti-game-board-alt",
+			"color": "#B45309",
+			"device": "all",
+			"isdisabled": false,
+			"roundedcorners": true,
+			"visitors": 0,
+			"campaigns": 2,
+			"userid": "admin",
+			"dtcreated": "2026-10-14T16:57:34.859Z",
+			"stats": [
+				103,
+				204,
+				290,
+				307,
+				344,
+				335,
+				245
+			]
+		}
+	},
+	"sites": {
+		"Jb59a81cL61f": {
+			"id": "Jb59a81cL61f",
+			"name": "Demo Store",
+			"domains": [
+				"shop.example.com",
+				"localhost"
+			],
+			"url": "http://localhost:8133",
+			"isdisabled": false,
+			"token": "0123456789abcdef0123456789abcdef0123456789abcdef",
+			"dtcreated": "2025-11-23T16:00:00.000Z",
+			"redirects": [
+				{
+					"from": "/shop/old-copper-lamp/",
+					"to": "/shop/brass-desk-lamp/",
+					"dtcreated": "2026-10-24T16:57:34.859Z"
+				}
+			],
+			"notices": [
+				{
+					"id": "a1b2c3d4e5f6",
+					"text": "Spring sale: 15 % off ceiling lights until Sunday",
+					"link": "/shop/ceiling-lights/",
+					"label": "See the lights",
+					"kind": "info",
+					"place": "top",
+					"paths": "",
+					"from": "2026-11-02T16:57:34.859Z",
+					"to": "2026-11-28T16:57:34.859Z",
+					"isdisabled": false,
+					"dtcreated": "2026-11-02T16:57:34.859Z"
+				},
+				{
+					"id": "f00dcafe0001",
+					"text": "Orders placed after Friday ship on Monday",
+					"link": "",
+					"label": "",
+					"kind": "warning",
+					"place": "bottom",
+					"paths": "/cart/, /checkout/",
+					"from": null,
+					"to": null,
+					"isdisabled": true,
+					"dtcreated": "2026-10-14T16:57:34.859Z"
+				}
+			],
+			"goals": [
+				{
+					"id": "p4g3th4nks",
+					"name": "Order completed",
+					"kind": "page",
+					"target": "/thanks/",
+					"dtcreated": "2025-11-23T16:00:00.000Z"
+				},
+				{
+					"id": "c0d3purch1",
+					"name": "Order paid",
+					"kind": "code",
+					"target": "purchase",
+					"dtcreated": "2025-11-23T16:00:00.000Z"
+				},
+				{
+					"id": "c4a7f19b20",
+					"name": "Add to cart",
+					"kind": "click",
+					"target": "button.add-to-cart",
+					"dtcreated": "2025-11-23T16:00:00.000Z"
+				},
+				{
+					"id": "n3w5l3tt3r",
+					"name": "Newsletter sign-up",
+					"kind": "submit",
+					"target": "form.newsletter",
+					"dtcreated": "2025-11-23T16:00:00.000Z"
+				}
+			],
+			"abtests": [
+				{
+					"id": "ab2026aa01",
+					"name": "Add to cart button",
+					"paths": "/shop/*",
+					"sel": "button.add-to-cart",
+					"b": "Buy it now",
+					"goal": "c4a7f19b20",
+					"isdisabled": false,
+					"dtcreated": "2026-11-03T16:57:34.859Z"
+				}
+			],
+			"feedback": {
+				"on": true,
+				"paths": "/blog/*",
+				"question": ""
+			},
+			"uptime": true,
+			"webagent": {
+				"on": true,
+				"name": "Luz",
+				"prompt": "Demo Store sells lamps made by hand in Valencia. Be warm and brief. Never promise delivery dates.",
+				"welcome": "Hi! I am Luz. Ask me about our lamps.",
+				"color": "#B45309",
+				"paths": "",
+				"llms": "/llms.txt",
+				"all": true
+			},
+			"webmcp": true
+		},
+		"Jb59a81dL60f": {
+			"id": "Jb59a81dL60f",
+			"name": "Demo Docs",
+			"domains": [
+				"docs.example.com"
+			],
+			"url": "",
+			"isdisabled": false,
+			"token": "fedcba9876543210fedcba9876543210fedcba9876543210",
+			"dtcreated": "2025-11-23T16:00:00.000Z"
+		},
+		"Jb6wOU1co61f": {
+			"id": "Jb6wOU1co61f",
+			"name": "Spanish Total.js",
+			"domains": [
+				"totaljs.es"
+			],
+			"url": "https://totaljs.es",
+			"isdisabled": false,
+			"dtcreated": "2026-11-24T03:17:47.870Z",
+			"token": "2ff2c4a558bca10e386e906663a5b24b0442343b95d4a8d5"
+		}
+	}
+}

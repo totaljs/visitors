@@ -1,0 +1,166 @@
+<style>
+	.CLASS .listing2 { column-gap: 7px; }
+	.CLASS .listing2 figure { margin-bottom: 7px; }
+	.CLASS .listing2 figure:hover { filter: brightness(0.95); }
+	.CLASS .listing2 figure > section { height: 82px; }
+	.CLASS .controls { margin-left: 15px; border-left: 1px solid rgba(0,0,0,0.1); padding: 0 8px 0 15px; height: 100%; display: flex; align-items: center; }
+	.CLASS .listing2 .icon { display: flex; align-items: center; justify-content: center; border-right: 1px solid rgba(0,0,0,0.1); margin-right: 15px; padding: 0 15px 0 8px; float: left; height: 100%; font-size: 20px; color: var(--color); }
+	.CLASS .listing2 .name { padding-right: 15px; margin-bottom: 2px; font-weight: bold; }
+	.CLASS .listing2 .domains { color: gray; font-size: 12px; margin-bottom: 6px; }
+	/* Nobody online is gray, somebody is green (the badge is blue otherwise) */
+	.CLASS .listing2 .online { margin-left: 8px; background-color: #8A8F98; }
+	.CLASS .listing2 .online.active { background-color: #15803D; }
+	.CLASS .listing2 .online i { margin-right: 4px; font-size: 8px; vertical-align: 1px; }
+	.CLASS .search { max-width: 250px; width: 100%; }
+	@media(max-width: 768px) {
+		.CLASS .search { max-width: 100%; }
+	}
+</style>
+
+<ui-plugin config="aclass:1">
+
+	<!-- The buttons of the page in the top bar, next to the breadcrumb (the name of the page is in the breadcrumb) -->
+	<div class="toolbar pin">
+		<button class="exec" data-exec="?/refresh"><i class="ti ti-refresh"></i>@(Refresh)</button>
+		<button class="exec b" data-exec="?/create"><i class="ti ti-plus-circle"></i>@(Add a site)</button>
+	</div>
+
+	<ui-component name="viewbox" config="parent:window;margin:60" class="invisible">
+		<div>
+			<div class="padding">
+
+				<ui-bind path="?.items" config="show">
+					<div class="m">
+						<div class="search">
+							<ui-component name="searchinput" path="?.search" config="autofocus:1;placeholder:@(Search)"></ui-component>
+						</div>
+					</div>
+				</ui-bind>
+
+				<ui-component name="empty" path="?.items" config="parent:.ui-scrollbar-area;margin:80">
+
+					<script type="text/html">
+						<div>@(You don't have any sites)</div>
+						<div class="mt5">
+							<span class="link exec" data-exec="?/create"><i class="ti ti-plus-circle green mr5"></i>@(Add the first one)</span>
+						</div>
+					</script>
+
+					<div>
+						<ui-component name="search" path="?.search" config="selector:figure;datasource:?.list">
+							<ui-bind path="?.items" config="template:figure" class="grid-4 grid-md-2 grid-sm-2 grid-xs-1 listing2">
+								<script type="text/html">
+									{{ foreach m in value }}
+										<figure class="exec{{ if m.isdisabled }} disabled{{ fi }}" data-exec="?/detail" data-id="{{ m.id }}" data-search="{{ m.name }} {{ m.domains.join(' ') }}">
+											<section>
+												<div class="pull-right controls exec" data-exec="?/options" data-prevent="true">
+													<span><i class="ti ti-ellipsis-h"></i></span>
+												</div>
+												<div class="icon"><i class="ti ti-globe"></i></div>
+												<div class="pull-right"><span class="badge badge-medium online{{ if m.online }} active{{ fi }}" title="@(Visitors in the last 5 minutes)"><i class="ti ti-circle-alt"></i><b>{{ m.online }}</b> @(online)</span></div>
+												<div class="name hellip" title="{{ m.name }}">{{ m.name }}</div>
+												<div class="domains hellip">{{ m.domains.join(', ') }}</div>
+												<div><span class="badge badge-medium badge-blue">@(Today:) <b class="todayvisitors">{{ m.visitors }}</b> @(visitors) · <b class="todayviews">{{ m.views }}</b> @(page views)</span></div>
+											</section>
+										</figure>
+									{{ end }}
+								</script>
+							</ui-bind>
+						</ui-component>
+					</div>
+
+				</ui-component>
+			</div>
+		</div>
+	</ui-component>
+</ui-plugin>
+
+<script>
+
+	PLUGIN(function(exports) {
+
+		var timer = null;
+
+		exports.reload = function() {
+			BREADCRUMB.add('@(Visitors)', NAV.url);
+			exports.refresh();
+			// The visitors online every 10 seconds while the page is open
+			clearInterval(timer);
+			timer = setInterval(exports.online, 10000);
+		};
+
+		exports.hide = function() {
+			clearInterval(timer);
+			timer = null;
+		};
+
+		// Reads the numbers again and writes them into the list as it is: drawing the list again would cancel the search
+		exports.online = function() {
+			if (!exports.element.is(':visible'))
+				return;
+			exports.tapi('Sites|browse', function(response) {
+				if (!(response instanceof Array))
+					return;
+				var figures = {};
+				exports.element.find('figure').each(function() {
+					figures[this.getAttribute('data-id')] = $(this);
+				});
+				for (var m of response) {
+					var el = figures[m.id];
+					if (el) {
+						el.find('.online').tclass('active', m.online > 0).find('b').text(m.online);
+						el.find('.todayvisitors').text(m.visitors);
+						el.find('.todayviews').text(m.views);
+					}
+				}
+			});
+		};
+
+		exports.refresh = function(el) {
+			el && el.find('i').aclass('ti-spin').rclass('ti-spin', 1000);
+			exports.tapi('Sites|browse ERROR', 'items');
+		};
+
+		exports.create = function() {
+			SET('formsite', { name: '', domains: '' });
+			SET('*form', 'formsite');
+		};
+
+		exports.detail = function(el) {
+			REDIRECT('/visitors/{0}/'.format(ATTRD(el)));
+		};
+
+		exports.options = function(el) {
+			var id = el.closest('figure').attrd('id');
+			var opt = {};
+			opt.offsetY = -24;
+			opt.offsetX = -6;
+			opt.element = el;
+			opt.align = 'right';
+			opt.items = [{ name: '@(Update)', value: 'update', icon: 'ti ti-pencil-alt' }, '-', { name: '@(Remove)', value: 'remove', icon: 'ti ti-trash red' }];
+			opt.callback = function(selected) {
+				selected.value === 'update' ? exports.update(id) : exports.remove(id);
+			};
+			SETTER('menu/show', opt);
+		};
+
+		exports.update = function(id) {
+			exports.tapi('Sites|read @showloading', { id: id }, function(response) {
+				response.domains = response.domains.join(', ');
+				SET('formsite', response);
+				SET('*form @hideloading', 'formsite');
+			});
+		};
+
+		exports.remove = function(id) {
+			EXEC('-approve/show', '@(Remove this site and every visit counted for it?)', '"ti ti-trash" @(Remove)', function() {
+				exports.tapi('Sites|remove @showloading ERROR', { id: id }, function() {
+					exports.refresh();
+					EXEC('-notify/success @hideloading', '@(The site has been removed.)');
+				});
+			});
+		};
+	});
+
+</script>
+

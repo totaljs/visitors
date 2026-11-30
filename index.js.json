@@ -1,0 +1,47 @@
+{
+	"pid": 10244,
+	"date": "2026-11-29T06:44:57.794Z",
+	"stats": [
+		{
+			"id": "",
+			"version": {
+				"node": "v24.15.0",
+				"total": "5",
+				"build": 5020,
+				"app": 2
+			},
+			"pid": 10244,
+			"mode": "debug",
+			"overload": 0,
+			"app": {
+				"name": "WebMetrics",
+				"url": "https://webmetrics.totaljs.es"
+			},
+			"date": "2026-11-30T06:35:51.955Z",
+			"memory": 50.27,
+			"rm": 0,
+			"fm": 0,
+			"wm": 0,
+			"em": 0,
+			"mm": 0,
+			"om": 0,
+			"dm": 0,
+			"um": 0,
+			"pm": 0,
+			"sm": 0,
+			"cm": 0,
+			"dbrm": 1,
+			"dbwm": 0,
+			"usage": 0,
+			"requests": 1356,
+			"pending": 0,
+			"external": 0,
+			"errors": 0,
+			"timeouts": 0,
+			"online": 0,
+			"uptime": 1282,
+			"download": 0.059,
+			"upload": 0.126
+		}
+	]
+}

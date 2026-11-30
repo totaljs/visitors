@@ -1,0 +1,28 @@
+{
+	"name": "WebMetrics",
+	"version": "1.0.0",
+	"main": "index.js",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/totaljs-es/webmetrics"
+	},
+	"dependencies": {
+		"total5": "0.0.20-6"
+	},
+	"scripts": {
+		"start": "node index.js 8000",
+		"test": "node --test tests/visits.test.js",
+		"demo": "node demo/seed.js --force",
+		"demo-site": "node demo/site.js 8133 http://localhost:8000"
+	},
+	"keywords": [
+		"visits",
+		"analytics",
+		"web vitals",
+		"banners",
+		"ads",
+		"campaigns"
+	],
+	"author": "Total.js",
+	"license": "MIT"
+}

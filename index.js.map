@@ -1,0 +1,409 @@
+{
+	"routes": [
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "CL",
+			"name": "Codelists"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Account",
+			"name": "Read account information"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Ping"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Admin|read",
+			"name": "Read admin profile"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Admin|save",
+			"input": "*name,*login,password",
+			"name": "Save admin profile"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Admin|login",
+			"input": "*login,*password",
+			"name": "Login"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Logout"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Banners|browse",
+			"name": "List of banners",
+			"summary": "Lists every banner (an advertising area of the websites) with its id, name, size in px, target device, the number of running campaigns and the views of today."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Banners|read",
+			"input": "*id:UID // The id of the banner",
+			"name": "Read banner",
+			"summary": "Reads one banner: its settings, \"visitors\" (views of today) and \"stats\" (the views of the last 7 days, index 0 is Sunday)."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Banners|save",
+			"input": "id:UID // The id of the banner to update (empty creates a new banner)\nname:String(80) // The name of the banner\nnote:String(200) // An internal note\nsize:String(9) // The size in px as WIDTHxHEIGHT (for example 300x250)\nicon:String(40) // A Total.js icon (for example ti ti-game-board-alt)\ncolor:String(30) // A color in HEX\ndevice:{all|desktop|mobile} // The devices that show the banner (default: all)\nisdisabled:Boolean // true hides the banner on the websites\nroundedcorners:Boolean // true rounds the corners of the picture",
+			"name": "Save banner",
+			"summary": "Creates a banner (without \"id\") or updates the banner with the \"id\". A new banner needs \"name\" and \"size\". Returns the id of the banner. The HTML snippet for websites is <div class=\"x\" data-id=\"ID\"></div> with the script /x.min.js of this app."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Banners|remove",
+			"input": "*id:UID // The id of the banner",
+			"name": "Remove banner",
+			"summary": "Removes a banner together with all its campaigns. It cannot be undone."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Banners|disable",
+			"input": "*id:UID // The id of the banner\nstate:{enabled|disabled} // The new state (empty switches it)",
+			"name": "Enable or disable banner",
+			"summary": "Shows (\"enabled\") or hides (\"disabled\") a banner on the websites. Without \"state\" it switches the current state."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Campaigns|browse",
+			"input": "id:UID // The id of the banner (empty lists the campaigns of all banners)",
+			"name": "List of campaigns",
+			"summary": "Lists the campaigns of a banner (or of all banners without \"id\"), newest first, 12 per page. Every campaign has its views, clicks, limit, dates and the flags iscompleted (the limit is reached) and isdisabled (paused).",
+			"query": "q:String // Words in the name of the campaign\npage:Number // The page (from 1)\nlimit:Number // Campaigns per page (at most 100)\nsort:String // For example dtcreated_desc or views_desc"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Campaigns|read",
+			"input": "*id:UID // The id of the campaign",
+			"name": "Read campaign",
+			"summary": "Reads one campaign with its views and clicks (the counters of the last minute are added on the next minute)."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Campaigns|save",
+			"input": "id:UID // The id of the campaign to update (empty creates a new campaign)\n*bannerid:UID // The id of the banner that shows the campaign\ncustomer:String(50) // The name of the customer\n*name:String(80) // The name of the campaign\nnote:String(200) // An internal note\n*url:URL // The address opened by a click on the banner\n*limit:{views|clicks|date} // What ends the campaign\ncount:Number // The number of views or clicks for the limits views and clicks\n*photo:String // The address of the picture (https://... or /download/...)\nignore:String // Words separated by ; that skip the campaign on pages whose address or title contains one of them\nonly:String // Words separated by ; that show the campaign only on pages whose address or title contains one of them. Empty shows it on every page\nisdisabled:Boolean // true pauses the campaign\n*dtbeg:Date // The start of the campaign\ndtend:Date // The end of the campaign for the limit date",
+			"name": "Save campaign",
+			"summary": "Creates a campaign in a banner (without \"id\") or updates the campaign with the \"id\". The campaign runs from \"dtbeg\" until its limit: a number of views or clicks (\"count\") or a date (\"dtend\"). \"photo\" is the address of the picture (Pictures_upload returns one) and should have the size of the banner. Returns the id of the campaign."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Campaigns|remove",
+			"input": "*id:UID // The id of the campaign",
+			"name": "Remove campaign",
+			"summary": "Removes a campaign with its stats. It cannot be undone."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Campaigns|reset",
+			"input": "*id:UID // The id of the campaign",
+			"name": "Reset campaign",
+			"summary": "Sets the views and the clicks of a campaign to 0 so it runs again until its limit."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Campaigns|disable",
+			"input": "*id:UID // The id of the campaign\nstate:{running|paused} // The new state (empty switches it)",
+			"name": "Pause or start campaign",
+			"summary": "Pauses (\"paused\") or starts again (\"running\") a campaign. Without \"state\" it switches the current state."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Settings|read",
+			"name": "Read settings"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Settings|save",
+			"input": "name:String, url:URL, op:Boolean, op_reqtoken:String, op_restoken:String, totalapi:String, items:[*id:String, value:Object]",
+			"name": "Save settings"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Sites|browse",
+			"name": "List of sites",
+			"summary": "Lists every website whose visits WebMetrics counts, with its id, name, domains, the page views and visitors of today and \"online\" (the visitors of the last 5 minutes)."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Sites|read",
+			"input": "*id:UID // The id of the site",
+			"name": "Read site",
+			"summary": "Reads one website: its name and its domains."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Sites|save",
+			"input": "id:UID // The id of the site to update (empty adds a new site)\nname:String(80) // The name of the site\ndomains:String(1000) // The domains separated with ; or spaces: example.com; shop.example.com\nisdisabled:Boolean // true stops counting its visits",
+			"name": "Save site",
+			"summary": "Adds a website (without \"id\") or updates the one with the \"id\". Its pages count their visits once they load the script /x.min.js of WebMetrics, only on the domains of the site (and their subdomains)."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Sites|remove",
+			"input": "*id:UID // The id of the site",
+			"name": "Remove site",
+			"summary": "Removes a website and the visits counted for it."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Visits|read",
+			"input": "*id:UID // The id of the site\nrange:{24h|7d|30d|12m} // The period (default: 7d)",
+			"name": "Visits of a site",
+			"summary": "The visits of a website in a period: page views, visitors (people, once a day), the average load time in ms, the change against the period before, a series for a chart, the pages, where the visits come from, the devices, the browsers, the languages, the visitors by country and where the visits come from."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Visits|year",
+			"input": "*id:UID // The id of the site\nyear:Number // The year (default: this year)",
+			"name": "Visits of a year",
+			"summary": "A year of a website by month: visits, visitors (once a day), page views, page views on desktop and on phones or tablets, where the visits came from in the year, and the years that have visits."
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Visits|live",
+			"input": "*id:UID // The id of the site",
+			"name": "Visits now",
+			"summary": "The last 50 page views of a website, the newest first (path, title, where it came from, device, browser, system, a code of the visitor that changes every day, whether it is a new visitor and where the visit came from). Kept in memory only."
+		},
+		{},
+		{
+			"method": "GET",
+			"url": "/x/"
+		},
+		{
+			"method": "GET",
+			"url": "/auth/",
+			"auth": 2
+		},
+		{
+			"method": "POST",
+			"url": "/v/"
+		},
+		{
+			"method": "POST",
+			"url": "/upload/",
+			"auth": 1,
+			"upload": true,
+			"limit": 1048576
+		},
+		{
+			"method": "GET",
+			"url": "/*",
+			"auth": 1
+		},
+		{
+			"method": "GET",
+			"url": "/*",
+			"auth": 2
+		}
+	],
+	"plugins": [
+		{
+			"id": "account",
+			"name": "@(Account)"
+		},
+		{
+			"id": "banners",
+			"name": "@(Banners)",
+			"permissions": "banners,campaigns"
+		},
+		{
+			"id": "settings",
+			"name": "@(Settings)",
+			"permissions": "settings"
+		},
+		{
+			"id": "visitors",
+			"name": "@(Visitors)",
+			"permissions": "sites"
+		}
+	],
+	"actions": [
+		{
+			"name": "CL",
+			"user": true
+		},
+		{
+			"name": "Account",
+			"user": true
+		},
+		{
+			"name": "Ping"
+		},
+		{
+			"name": "Admin|read",
+			"user": true
+		},
+		{
+			"name": "Admin|save",
+			"input": "*name,*login,password",
+			"user": true
+		},
+		{
+			"name": "Admin|login",
+			"input": "*login,*password"
+		},
+		{
+			"name": "Logout",
+			"user": true
+		},
+		{
+			"name": "Banners|browse",
+			"permissions": "banners"
+		},
+		{
+			"name": "Banners|read",
+			"input": "*id:UID // The id of the banner",
+			"permissions": "banners"
+		},
+		{
+			"name": "Banners|save",
+			"input": "id:UID // The id of the banner to update (empty creates a new banner)\nname:String(80) // The name of the banner\nnote:String(200) // An internal note\nsize:String(9) // The size in px as WIDTHxHEIGHT (for example 300x250)\nicon:String(40) // A Total.js icon (for example ti ti-game-board-alt)\ncolor:String(30) // A color in HEX\ndevice:{all|desktop|mobile} // The devices that show the banner (default: all)\nisdisabled:Boolean // true hides the banner on the websites\nroundedcorners:Boolean // true rounds the corners of the picture",
+			"permissions": "banners"
+		},
+		{
+			"name": "Banners|remove",
+			"input": "*id:UID // The id of the banner",
+			"permissions": "banners"
+		},
+		{
+			"name": "Banners|disable",
+			"input": "*id:UID // The id of the banner\nstate:{enabled|disabled} // The new state (empty switches it)",
+			"permissions": "banners"
+		},
+		{
+			"name": "Campaigns|browse",
+			"input": "id:UID // The id of the banner (empty lists the campaigns of all banners)",
+			"query": "q:String // Words in the name of the campaign\npage:Number // The page (from 1)\nlimit:Number // Campaigns per page (at most 100)\nsort:String // For example dtcreated_desc or views_desc",
+			"permissions": "campaigns"
+		},
+		{
+			"name": "Campaigns|read",
+			"input": "*id:UID // The id of the campaign",
+			"permissions": "campaigns"
+		},
+		{
+			"name": "Campaigns|save",
+			"input": "id:UID // The id of the campaign to update (empty creates a new campaign)\n*bannerid:UID // The id of the banner that shows the campaign\ncustomer:String(50) // The name of the customer\n*name:String(80) // The name of the campaign\nnote:String(200) // An internal note\n*url:URL // The address opened by a click on the banner\n*limit:{views|clicks|date} // What ends the campaign\ncount:Number // The number of views or clicks for the limits views and clicks\n*photo:String // The address of the picture (https://... or /download/...)\nignore:String // Words separated by ; that skip the campaign on pages whose address or title contains one of them\nonly:String // Words separated by ; that show the campaign only on pages whose address or title contains one of them. Empty shows it on every page\nisdisabled:Boolean // true pauses the campaign\n*dtbeg:Date // The start of the campaign\ndtend:Date // The end of the campaign for the limit date",
+			"permissions": "campaigns"
+		},
+		{
+			"name": "Campaigns|remove",
+			"input": "*id:UID // The id of the campaign",
+			"permissions": "campaigns"
+		},
+		{
+			"name": "Campaigns|reset",
+			"input": "*id:UID // The id of the campaign",
+			"permissions": "campaigns"
+		},
+		{
+			"name": "Campaigns|disable",
+			"input": "*id:UID // The id of the campaign\nstate:{running|paused} // The new state (empty switches it)",
+			"permissions": "campaigns"
+		},
+		{
+			"name": "Pictures|upload",
+			"input": "*name:String(100) // The file name (for example spring-sale.png)\n*data:DataURI // The picture as a data URI (data:image/png;base64,...)",
+			"permissions": "campaigns"
+		},
+		{
+			"name": "Settings|read",
+			"user": true,
+			"permissions": "settings"
+		},
+		{
+			"name": "Settings|save",
+			"input": "name:String, url:URL, op:Boolean, op_reqtoken:String, op_restoken:String, totalapi:String, items:[*id:String, value:Object]",
+			"user": true,
+			"permissions": "settings"
+		},
+		{
+			"name": "Sites|browse",
+			"permissions": "sites"
+		},
+		{
+			"name": "Sites|read",
+			"input": "*id:UID // The id of the site",
+			"permissions": "sites"
+		},
+		{
+			"name": "Sites|save",
+			"input": "id:UID // The id of the site to update (empty adds a new site)\nname:String(80) // The name of the site\ndomains:String(1000) // The domains separated with ; or spaces: example.com; shop.example.com\nisdisabled:Boolean // true stops counting its visits",
+			"permissions": "sites"
+		},
+		{
+			"name": "Sites|remove",
+			"input": "*id:UID // The id of the site",
+			"permissions": "sites"
+		},
+		{
+			"name": "Visits|read",
+			"input": "*id:UID // The id of the site\nrange:{24h|7d|30d|12m} // The period (default: 7d)",
+			"permissions": "sites"
+		},
+		{
+			"name": "Visits|year",
+			"input": "*id:UID // The id of the site\nyear:Number // The year (default: this year)",
+			"permissions": "sites"
+		},
+		{
+			"name": "Visits|live",
+			"input": "*id:UID // The id of the site",
+			"permissions": "sites"
+		}
+	]
+}

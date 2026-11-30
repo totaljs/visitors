@@ -1,0 +1,130 @@
+> Total.js watcher PID: 70955 (v5)
+====================================================
+PID           : 70956
+Node.js       : v24.15.0
+Total.js      : v5020
+OS            : darwin 27.2.0
+Memory        : 10.62 MB / 18.12 MB
+User          : petersirka
+====================================================
+Name          : WebMetrics
+Version       : 2
+Date (utc)    : 2026-11-27 06:15:13
+Mode          : debug
+Compiled      : 11 files (12ms)
+====================================================
+Directory     : /Volumes/Development/github/visitors/
+node_modules  : /Volumes/Development/node_modules/total5/
+====================================================
+
+http://0.0.0.0:9000/
+
+ERROR ======= 2026-11-27 06:18:54: TypeError: campaigns is not iterable
+    at banner (/Volumes/Development/github/visitors/plugins/banners/index.js:451:17)
+    at execute (/Volumes/Development/node_modules/total5/controller.js:1415:5)
+    at opt.$callback (/Volumes/Development/node_modules/total5/controller.js:1290:6)
+    at Timeout.$errorhandling [as _onTimeout] (/Volumes/Development/node_modules/total5/builders.js:304:7)
+    at listOnTimeout (node:internal/timers:607:11)
+    at process.processTimers (node:internal/timers:541:7) 
+TypeError: campaigns is not iterable
+    at banner (/Volumes/Development/github/visitors/plugins/banners/index.js:451:17)
+    at execute (/Volumes/Development/node_modules/total5/controller.js:1415:5)
+    at opt.$callback (/Volumes/Development/node_modules/total5/controller.js:1290:6)
+    at Timeout.$errorhandling [as _onTimeout] (/Volumes/Development/node_modules/total5/builders.js:304:7)
+    at listOnTimeout (node:internal/timers:607:11)
+    at process.processTimers (node:internal/timers:541:7)
+ERROR ======= 2026-11-27 06:19:03: URIError: URI malformed
+    at decodeURIComponent (<anonymous>)
+    at banner (/Volumes/Development/github/visitors/plugins/banners/index.js:440:10)
+    at execute (/Volumes/Development/node_modules/total5/controller.js:1415:5)
+    at opt.$callback (/Volumes/Development/node_modules/total5/controller.js:1290:6)
+    at Timeout.$errorhandling [as _onTimeout] (/Volumes/Development/node_modules/total5/builders.js:304:7)
+    at listOnTimeout (node:internal/timers:607:11)
+    at process.processTimers (node:internal/timers:541:7) 
+URIError: URI malformed
+    at decodeURIComponent (<anonymous>)
+    at banner (/Volumes/Development/github/visitors/plugins/banners/index.js:440:10)
+    at execute (/Volumes/Development/node_modules/total5/controller.js:1415:5)
+    at opt.$callback (/Volumes/Development/node_modules/total5/controller.js:1290:6)
+    at Timeout.$errorhandling [as _onTimeout] (/Volumes/Development/node_modules/total5/builders.js:304:7)
+    at listOnTimeout (node:internal/timers:607:11)
+    at process.processTimers (node:internal/timers:541:7)
+--- UPD --- [ 2026-11-27 06:25:28 ] --------> /plugins/account/index.js
+--- UPD --- [ 2026-11-27 06:27:12 ] --------> /modules/openplatform.js
+--- UPD --- [ 2026-11-27 06:28:23 ] --------> /plugins/account/index.js
+--- UPD --- [ 2026-11-27 06:30:09 ] --------> /plugins/settings/index.js
+--- UPD --- [ 2026-11-27 06:32:20 ] --------> /controllers/api.js
+--- UPD --- [ 2026-11-27 06:32:20 ] --------> /plugins/account/index.js
+ERROR ======= 2026-11-27 06:33:27: TypeError [ERR_INVALID_CHAR]: Invalid character in header content ["referer"]
+    at storeHeader (node:_http_outgoing:570:5)
+    at processHeader (node:_http_outgoing:565:3)
+    at ServerResponse._storeHeader (node:_http_outgoing:434:11)
+    at ServerResponse.writeHead (node:_http_server:450:8)
+    at Controller.flush (/Volumes/Development/node_modules/total5/controller.js:455:12)
+    at Controller.redirect (/Volumes/Development/node_modules/total5/controller.js:220:7)
+    at banner (/Volumes/Development/github/visitors/plugins/banners/index.js:428:5)
+    at execute (/Volumes/Development/node_modules/total5/controller.js:1415:5)
+    at opt.$callback (/Volumes/Development/node_modules/total5/controller.js:1290:6)
+    at Timeout.$errorhandling [as _onTimeout] (/Volumes/Development/node_modules/total5/builders.js:304:7) 
+TypeError [ERR_INVALID_CHAR]: Invalid character in header content ["referer"]
+    at storeHeader (node:_http_outgoing:570:5)
+    at processHeader (node:_http_outgoing:565:3)
+    at ServerResponse._storeHeader (node:_http_outgoing:434:11)
+    at ServerResponse.writeHead (node:_http_server:450:8)
+    at Controller.flush (/Volumes/Development/node_modules/total5/controller.js:455:12)
+    at Controller.redirect (/Volumes/Development/node_modules/total5/controller.js:220:7)
+    at banner (/Volumes/Development/github/visitors/plugins/banners/index.js:428:5)
+    at execute (/Volumes/Development/node_modules/total5/controller.js:1415:5)
+    at opt.$callback (/Volumes/Development/node_modules/total5/controller.js:1290:6)
+    at Timeout.$errorhandling [as _onTimeout] (/Volumes/Development/node_modules/total5/builders.js:304:7) {
+  code: 'ERR_INVALID_CHAR'
+}
+ERROR ======= 2026-11-27 06:33:37: TypeError [ERR_INVALID_CHAR]: Invalid character in header content ["referer"]
+    at storeHeader (node:_http_outgoing:570:5)
+    at processHeader (node:_http_outgoing:565:3)
+    at ServerResponse._storeHeader (node:_http_outgoing:434:11)
+    at ServerResponse.writeHead (node:_http_server:450:8)
+    at Controller.flush (/Volumes/Development/node_modules/total5/controller.js:455:12)
+    at Controller.redirect (/Volumes/Development/node_modules/total5/controller.js:220:7)
+    at banner (/Volumes/Development/github/visitors/plugins/banners/index.js:428:5)
+    at execute (/Volumes/Development/node_modules/total5/controller.js:1415:5)
+    at opt.$callback (/Volumes/Development/node_modules/total5/controller.js:1290:6)
+    at Timeout.$errorhandling [as _onTimeout] (/Volumes/Development/node_modules/total5/builders.js:304:7) 
+TypeError [ERR_INVALID_CHAR]: Invalid character in header content ["referer"]
+    at storeHeader (node:_http_outgoing:570:5)
+    at processHeader (node:_http_outgoing:565:3)
+    at ServerResponse._storeHeader (node:_http_outgoing:434:11)
+    at ServerResponse.writeHead (node:_http_server:450:8)
+    at Controller.flush (/Volumes/Development/node_modules/total5/controller.js:455:12)
+    at Controller.redirect (/Volumes/Development/node_modules/total5/controller.js:220:7)
+    at banner (/Volumes/Development/github/visitors/plugins/banners/index.js:428:5)
+    at execute (/Volumes/Development/node_modules/total5/controller.js:1415:5)
+    at opt.$callback (/Volumes/Development/node_modules/total5/controller.js:1290:6)
+    at Timeout.$errorhandling [as _onTimeout] (/Volumes/Development/node_modules/total5/builders.js:304:7) {
+  code: 'ERR_INVALID_CHAR'
+}
+--- UPD --- [ 2026-11-27 06:34:03 ] --------> /plugins/banners/index.js
+--- UPD --- [ 2026-11-27 06:35:39 ] --------> /definitions/visits.js
+--- REM --- [ 2026-11-27 06:39:22 ] --------> /plugins/mcp/index.js
+--- REM --- [ 2026-11-27 06:46:33 ] --------> /definitions/init.js
+--- REM --- [ 2026-11-27 06:46:33 ] --------> /definitions/timezones.js
+--- REM --- [ 2026-11-27 06:46:33 ] --------> /definitions/visits.js
+--- UPD --- [ 2026-11-27 11:19:52 ] --------> /plugins/banners/index.js
+--- UPD --- [ 2026-11-27 11:21:27 ] --------> /plugins/banners/index.js
+--- UPD --- [ 2026-11-27 11:21:27 ] --------> /plugins/visitors/x.js
+--- UPD --- [ 2026-11-27 11:24:11 ] --------> /plugins/banners/index.js
+--- UPD --- [ 2026-11-27 11:24:17 ] --------> /plugins/banners/index.js
+--- UPD --- [ 2026-11-27 11:25:42 ] --------> /plugins/banners/index.js
+--- UPD --- [ 2026-11-27 11:25:42 ] --------> /plugins/visitors/x.js
+--- UPD --- [ 2026-11-27 11:25:49 ] --------> /plugins/banners/index.js
+--- UPD --- [ 2026-11-27 11:32:42 ] --------> /plugins/banners/index.js
+--- UPD --- [ 2026-11-27 11:32:42 ] --------> /plugins/visitors/index.js
+--- UPD --- [ 2026-11-28 06:00:32 ] --------> /controllers/api.js
+--- UPD --- [ 2026-11-28 11:28:04 ] --------> /plugins/banners/index.js
+--- UPD --- [ 2026-11-28 11:32:44 ] --------> /plugins/banners/index.js
+--- UPD --- [ 2026-11-29 06:35:24 ] --------> /plugins/visitors/index.js
+--- UPD --- [ 2026-11-29 06:35:24 ] --------> /plugins/visitors/definitions/visits.js
+--- UPD --- [ 2026-11-29 06:42:58 ] --------> /plugins/visitors/index.js
+--- UPD --- [ 2026-11-29 06:42:58 ] --------> /plugins/visitors/definitions/visits.js
+--- UPD --- [ 2026-11-29 06:44:42 ] --------> /plugins/visitors/definitions/visits.js
+--- UPD --- [ 2026-11-29 06:44:57 ] --------> /plugins/visitors/definitions/visits.js

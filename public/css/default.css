@@ -1,0 +1,8 @@
+/* Page headers of the plugins (the top bar of the admin template has its own styles) */
+.pageheader { border-bottom: 1px solid #E0E0E0; text-align: right; overflow: hidden; }
+.pageheader .back { float: left; margin: 12px 15px 0 0; height: 34px; line-height: 32px; width: 34px; border: 1px solid #E0E0E0; text-align: center; cursor: pointer; color: #000; background-color: #F8F8F8; border-radius: var(--radius); font-weight: bold; }
+.pageheader .back:hover { background-color: #F0F0F0; }
+.pageheader label i { color: var(--color); }
+.pageheader .toolbar { float: right; margin: 15px 0 0 0; }
+.pageheader .toolbar button { height: 30px; font-size: 12px; }
+.monospace { font-family: Menlo, Consolas, monospace; }
