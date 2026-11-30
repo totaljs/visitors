@@ -1,68 +1,96 @@
 <style>
-	.CLASS header { text-align: center; }
-	.CLASS header label { position: relative; }
-	.CLASS header label .size { color: gray; margin-left: 15px; font-size: 14px; font-weight: normal; }
-	.CLASS .maxwidth { max-width: 1200px; margin: 0 auto; }
-	.CLASS .stats-container { border-bottom: 1px solid #e0e0e0; }
-	.CLASS .panel > label { padding: 10px 15px !important; }
+	.CLASS .vbody { max-width: 1200px; margin: 0 auto; }
+	.CLASS .card { padding: 16px; border: 1px solid #E5E5E5; border-radius: var(--radius); background: #FFF; margin-bottom: 12px; min-width: 0; }
+	.CLASS .card h3 { margin: 0 0 12px; font-size: 14px; display: flex; align-items: baseline; gap: 6px; }
+	.CLASS .card h3 i { color: #666; }
+	.CLASS .card h3 .sub { font-weight: normal; color: #888; font-size: 12px; }
+	.CLASS .card h3 .sub:before { content: '·'; margin-right: 6px; color: #C0C0C0; }
 
-	.CLASS .campaigns .listing { font-size: 12px; }
-	.CLASS .campaigns .listing section { padding: 7px 0 0; height: 34px; }
-	.CLASS .campaigns figure section { color: #a0a0a0; }
-	.CLASS .campaigns .id { font-family: Menlo, Consolas, monospace; font-size: 11px; margin-right: 5px; color: #A0A0A0; }
-	.CLASS .campaigns .status { width: 166px; float: left; border-right: 1px solid #E0E0E0; margin-right: 10px; margin-top: 2px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; color: #000; }
-	.CLASS .campaigns .active { color: #000; }
-	.CLASS .campaigns .active .status { color: var(--color); }
-	.CLASS .campaigns .views { width: 86px; text-align: right; float: right; border-left: 1px solid #e0e0e0; font-size: 11px; margin-top: 3px; padding-left: 10px; }
-	.CLASS .campaigns .views span { margin-right: 10px; }
-	.CLASS .campaigns .clicks { width: 86px; text-align: right; float: right; border-left: 1px solid #e0e0e0; font-size: 11px; margin-top: 3px; padding-left: 10px; }
-	.CLASS .campaigns .date { width: 83px; font-size: 11px; border-left: 1px solid #e0e0e0; padding-left: 10px; margin-left: 10px; line-height: 21px; float: right; color: #777; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; text-align: right; }
-	.CLASS .campaigns .limit { width: 95px; font-size: 11px; border-left: 1px solid #e0e0e0; padding-left: 10px; margin-left: 10px; line-height: 21px; float: right; color: #777; text-align: right; margin-right: 10px; }
-	.CLASS .campaigns .name { line-height: 21px; float: left; }
-	.CLASS .campaigns .name > span { margin-right: 5px; display: inline-block; max-width: 650px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
-	.CLASS .campaigns .options { float: right; margin-top: 2px; padding-left: 10px; border-left: 1px solid #e0e0e0; }
-	.CLASS .campaigns .prediction { float: right; font-size: 11px; margin-top: 3px; margin-left: 10px; padding-left: 10px; border-left: 1px solid #e0e0e0; width: 160px; }
-	.CLASS .campaigns .customer { float: right; margin-top: 3px; padding-right: 10px; }
+	/* The three panels of the first line, as wide as each other (one under the other on a narrow window) */
+	.CLASS .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; align-items: stretch; }
+	.CLASS .panels .card { margin-bottom: 0; display: flex; flex-direction: column; }
+	.CLASS .kv { margin: 0; padding: 0; list-style: none; }
+	.CLASS .kv li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; border-bottom: 1px solid #F0F0F0; font-size: 13px; }
+	.CLASS .kv li:last-child { border-bottom: 0; }
+	.CLASS .kv li span { color: #505050; min-width: 0; }
+	.CLASS .kv li small { color: #A0A0A0; font-size: 11px; }
+	.CLASS .kv li b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.CLASS .kv li b.light { font-weight: normal; color: #808080; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+	.CLASS .setup { margin-top: auto; width: 100%; border: 0; border-radius: var(--radius); background: var(--color); color: #FFF; font-weight: bold; font-size: 12px; padding: 9px 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; transition: opacity 0.2s; }
+	.CLASS .setup:hover { opacity: 0.88; }
+	.CLASS .panels .card .kv + .setup, .CLASS .panels .card ui-bind + .setup { margin-top: 12px; }
+	.CLASS .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: bold; padding: 3px 9px; border-radius: 99px; white-space: nowrap; flex: none; background: #F1F2F4; color: #6B7079; }
+	.CLASS .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+	.CLASS .pill.running { background: #E7F6EC; color: #15803D; }
+	.CLASS .pill.paused { background: #FDF3DC; color: #8A5A00; }
+	.CLASS .switch { position: relative; width: 36px; height: 20px; border-radius: 10px; border: 0; background: #D7DAE0; cursor: pointer; flex: none; padding: 0; transition: background 0.2s; }
+	.CLASS .switch:after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #FFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: transform 0.2s; }
+	.CLASS .switch.on { background: #16A34A; }
+	.CLASS .switch.on:after { transform: translateX(16px); }
+	.CLASS .switch:focus-visible { outline: 2px solid var(--color); outline-offset: 2px; }
 
-	.CLASS .keyvalues .keyvalue { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 8px; font-size: 12px; border-bottom: 1px solid #f0f0f0; }
-	.CLASS .keyvalues .keyvalue:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
-	.CLASS .keyvalues .keyvalue .value { color: gray; }
-	.CLASS .keyvalues .keyvalue .key { margin-left: 0; }
-	.CLASS .keyvalues .keyvalue.nbb { border-bottom: 0 !important; margin-bottom: 0 !important; }
 
-	.CLASS .bannerbtn { border: 0; font-weight: bold; font-size: 12px; background-color: var(--color); border-radius: var(--radius); width: 100%; transition: opacity .2s;  color: #fff; padding: 5px 15px; }
-	.CLASS .bannerbtn:hover { opacity: .85; }
+	/* The views of the last 7 days: today is the last bar, in the colour of the banner */
+	.CLASS .bars { display: flex; align-items: stretch; gap: 8px; height: 132px; }
+	.CLASS .bars > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; min-width: 0; }
+	.CLASS .bars b { font-size: 11px; color: #505050; font-variant-numeric: tabular-nums; }
+	.CLASS .bars i { width: 100%; max-width: 46px; border-radius: 5px 5px 2px 2px; opacity: 0.28; min-height: 3px; }
+	.CLASS .bars .today i { opacity: 1; }
+	.CLASS .bars span { font-size: 11px; color: #909090; }
+	.CLASS .bars .today span { color: #1F2328; font-weight: bold; }
 
-	.CLASS .toggler .switch { position: relative; display: inline-block; width: 34px; height: 19px; float: right; }
-	.CLASS .toggler .switch input { opacity: 0; width: 0; height: 0; }
-	.CLASS .toggler .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #e0e0e0; transition: .2s; }
-	.CLASS .toggler .slider:before { position: absolute; content: ""; height: 13px; width: 13px; left: 4px; bottom: 3px; background-color: white; transition: .2s; }
-	.CLASS .toggler input:checked + .slider { background-color: #68B25B; }
-	.CLASS .toggler input:focus + .slider { box-shadow: 0 0 1px #68B25B; }
-	.CLASS .toggler input:checked + .slider:before { transform: translateX(13px); }
-	.CLASS .toggler .slider.round { border-radius: 34px; }
-	.CLASS .toggler .slider.round:before { border-radius: 50%; }
-
-	.CLASS .ui-pagination { margin-top: 0 !important; padding: 14px 15px !important; height: 55px !important; border-top: 1px solid #e0e0e0 !important; }
+	/* The campaigns: the filters and the search over the list */
+	.CLASS .listhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+	.CLASS .listhead h3 { margin: 0; }
+	.CLASS .listtools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+	/* The filters and the search are as high as each other (34 px), like the period of the page of a site */
+	.CLASS .tabs { display: inline-flex; box-sizing: border-box; height: 34px; background: #E8EBEF; border: 1px solid #D9DDE3; border-radius: 9px; padding: 2px; gap: 2px; }
+	.CLASS .tabs button { border: 0; background: transparent; border-radius: 7px; padding: 0 11px; font-size: 12px; color: #5F6670; cursor: pointer; font-family: inherit; white-space: nowrap; }
+	.CLASS .tabs button b { margin-left: 4px; color: #909090; font-weight: normal; }
+	.CLASS .tabs button.selected { background: #FFF; color: #1F2328; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06); }
+	.CLASS .tabs button.selected b { color: #1F2328; }
+	.CLASS .search { width: 220px; }
+	.CLASS .search .ui-searchinput { height: 34px; box-sizing: border-box; border-radius: 9px; border-color: #D9DDE3; }
+	.CLASS .search .ui-searchinput > span { height: 32px; line-height: 32px; }
+	.CLASS .search .ui-searchinput > div, .CLASS .search .ui-searchinput input { height: 32px; }
+	/* A campaign: its picture, name, state, progress to its limit and its click rate */
+	.CLASS .crow { display: grid; grid-template-columns: 32px minmax(0, 1.6fr) 110px minmax(0, 1.3fr) 104px 32px; gap: 20px; align-items: center; padding: 10px 8px; margin: 0 -8px; border-top: 1px solid #F0F0F0; cursor: pointer; border-radius: 6px; }
+	.CLASS .crow:hover { background: #F8F9FB; }
+	.CLASS .crow.headrow { cursor: default; border-top: 0; padding-top: 0; padding-bottom: 6px; font-size: 11px; font-weight: bold; color: #909090; text-transform: uppercase; letter-spacing: 0.4px; }
+	.CLASS .crow.headrow:hover { background: transparent; }
+	.CLASS .crow.completed .cname, .CLASS .crow.completed .ctr b { color: #909090; }
+	/* The picture in the shape of the banner (44 px high, 32 to 120 px wide), whole (not cut) on a light background */
+	/* The picture of a campaign: an icon, the picture itself shows on pointing at it (in its own size, at most 280 x 220) */
+	.CLASS .cicon { width: 32px; height: 32px; border-radius: 7px; background: #F1F2F4; color: #808080; display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: zoom-in; transition: background 0.15s, color 0.15s; }
+	.CLASS .cicon:hover, .CLASS .cicon:focus-visible { background: #E3E8F1; color: var(--color); outline: none; }
+	.CLASS .cicon.none { cursor: default; color: #C0C0C0; background: #F6F7F8; }
+	.wm-preview { position: fixed; z-index: 1000; pointer-events: none; background: #FFF; border: 1px solid #E0E3E8; border-radius: 10px; padding: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.16); opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s; }
+	.wm-preview.visible { opacity: 1; transform: translateY(0); }
+	.wm-preview img { display: block; max-width: 280px; max-height: 220px; border-radius: 4px; background: repeating-conic-gradient(#F3F4F6 0% 25%, #FFF 0% 50%) 50% / 12px 12px; }
+	.wm-preview div { font-size: 11px; color: #808080; margin-top: 6px; text-align: center; }
+	.CLASS .cname { font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.CLASS .csub { font-size: 11px; color: #808080; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.CLASS .progress { height: 6px; border-radius: 3px; background: #EEF0F3; overflow: hidden; margin: 4px 0 3px; }
+	.CLASS .progress i { display: block; height: 100%; border-radius: 3px; background: var(--color); }
+	.CLASS .progress.done i { background: #A3A8B0; }
+	.CLASS .ctr { text-align: right; padding-right: 4px; }
+	.CLASS .ctr b { font-size: 14px; font-variant-numeric: tabular-nums; }
+	.CLASS .cmenu { color: #A0A0A0; width: 32px; height: 32px; justify-self: end; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+	.CLASS .cmenu:hover { background: rgba(0,0,0,0.06); color: #303030; }
+	.CLASS .listempty { padding: 26px 10px; text-align: center; color: #808080; font-size: 13px; border-top: 1px solid #F0F0F0; }
+	.CLASS .listempty .link { color: var(--color); cursor: pointer; }
+	.CLASS .ui-pagination { margin: 8px 0 0 !important; padding: 10px 0 0 !important; border-top: 1px solid #F0F0F0 !important; }
 	.CLASS .ui-pagination nav { overflow: hidden; }
 
-	.CLASS .search { max-width: 250px; width: 100%; }
-
-	@media(max-width: 991px) {
-		.CLASS .panels .panel { margin-bottom: 20px; }
-		.CLASS .panels .panel:last-child { margin-bottom: 0; }
+	@media(max-width: 1000px) {
+		.CLASS .panels { grid-template-columns: minmax(0, 1fr); }
 	}
-
 	@media(max-width: 768px) {
 		.CLASS .toolbar button { min-width: 40px !important; }
 		.CLASS .toolbar button i { margin-right: 0 !important; }
-		.CLASS header label .size { font-size: 11px; }
-		.CLASS .listing figure section { position: relative; height: 50px !important; }
-		.CLASS .campaigns .status { width: 30px; }
-		.CLASS .campaigns .date { width: auto; position: absolute; bottom: 2px; left: 25px; border-left: 0; }
-		.CLASS .campaigns .options { border-left: 0; }
-		.CLASS .ui-pagination { padding: 0 !important; }
-		.CLASS .search { max-width: 100%; }
+		.CLASS .crow { grid-template-columns: 32px minmax(0, 1fr) 32px; gap: 14px; }
+		.CLASS .crow .cstate, .CLASS .crow .cprogress, .CLASS .crow .ctr, .CLASS .crow.headrow { display: none; }
+		.CLASS .search { width: 100%; }
 	}
 </style>
 
@@ -71,134 +99,107 @@
 	<!-- The buttons of the page in the top bar, next to the breadcrumb (the name of the page is in the breadcrumb) -->
 	<div class="toolbar pin">
 		<ui-bind path="?.data.isdisabled" config="show" class="hidden"><span class="badge badge-medium badge-red pin-badge">@(Disabled)</span></ui-bind>
-			<button class="exec" data-exec="?/refresh"><i class="ti ti-refresh"></i><span class="hidden-sm">@(Refresh)</span></button>
-			<button class="exec" data-exec="?/updatebanner"><i class="ti ti-pencil"></i><span class="hidden-sm">@(Update)</span></button>
-			<button class="exec" data-exec="?/create"><i class="ti ti-plus-circle"></i><span class="hidden-sm">@(Create)</span></button>
+		<button class="exec" data-exec="?/refresh"><i class="ti ti-refresh"></i><span class="hidden-sm">@(Refresh)</span></button>
+		<button class="exec" data-exec="?/updatebanner"><i class="ti ti-pencil"></i><span class="hidden-sm">@(Update)</span></button>
+		<button class="exec b" data-exec="?/create"><i class="ti ti-plus-circle"></i><span class="hidden-sm">@(Create campaign)</span></button>
 	</div>
-	<ui-component name="viewbox" path="*page" config="parent:window;scrollbar:1;scrollbarshadow:1;margin:115;marginxs:130">
-		<div class="padding bg-smoke stats-container">
-			<div class="panels grid-3 grid-sm-1 grid-xs-1">
-				<div class="panel">
-					<label><i class="ti ti-chart-bar mr5"></i>@(Weekly stats)</label>
-					<div class="padding">
-						<ui-component name="stats7" path="?.data.stats" config="height:80;firstday:1;border:0" style="margin-top:6px"></ui-component>
-					</div>
+
+	<ui-component name="viewbox" path="*page" config="parent:window;scrollbar:1;scrollbarshadow:1;margin:60">
+		<div class="padding vbody">
+
+			<!-- The actions, the views and the week in one line, the campaigns under them (the panels of the first version) -->
+			<div class="panels">
+
+				<div class="card">
+					<h3><i class="ti ti-rocket"></i>@(Actions)</h3>
+					<ui-bind path="?.view.head" config="template" class="block">
+						<script type="text/html">
+							{{ if value }}
+							<ul class="kv">
+								<li><span>{{ if value.isdisabled }}@(Banner is disabled){{ else }}@(Banner is enabled){{ fi }}</span><button class="switch exec{{ if !value.isdisabled }} on{{ fi }}" data-exec="?/toggle" role="switch" aria-checked="{{ if value.isdisabled }}false{{ else }}true{{ fi }}" aria-label="@(Show the banner on the websites)"></button></li>
+								<li><span>@(Active campaigns)</span><b>{{ value.running }}</b></li>
+								<li><span>@(Size)</span><b class="light">{{ value.meta }}</b></li>
+							</ul>
+							{{ fi }}
+						</script>
+					</ui-bind>
+					<button class="setup exec" data-exec="?/intro"><i class="ti ti-code"></i>@(Set up a banner on your website)</button>
 				</div>
-				<div class="panel">
-					<label><i class="ti ti-eye mr5"></i>@(Views)</label>
-					<div class="padding">
-						<div class="keyvalues">
-							<div class="keyvalue">
-								<div class="key">@(Today views)</div>
-								<ui-bind path="?.data.visitors" config="text:(value || 0) + ''" class="value"></ui-bind>
+
+				<div class="card">
+					<h3><i class="ti ti-eye"></i>@(Views)</h3>
+					<ui-bind path="?.view.views" config="template" class="block">
+						<script type="text/html">
+							<ul class="kv">
+							{{ foreach m in value }}
+							<li><span>{{ m.name }}{{ if m.hint }} <small>{{ m.hint }}</small>{{ fi }}</span><b>{{ m.value }}</b></li>
+							{{ end }}
+							</ul>
+						</script>
+					</ui-bind>
+				</div>
+
+				<div class="card">
+					<h3><i class="ti ti-chart-bar"></i>@(Weekly stats)<span class="sub">@(views)</span></h3>
+					<ui-bind path="?.view.week" config="template" class="block">
+						<script type="text/html">
+							<div class="bars" role="img" aria-label="@(Views of the last 7 days)">
+							{{ foreach m in value }}
+							<div{{ if m.today }} class="today"{{ fi }}><b>{{ m.text }}</b><i style="height:{{ m.height }}%;background:{{ m.color }}"></i><span>{{ m.day }}</span></div>
+							{{ end }}
 							</div>
-							<div class="keyvalue">
-								<div class="key">@(All views)</div>
-								<ui-bind path="?.data.allviews" config="text:(value || 0) + ''" class="value"></ui-bind>
-							</div>
-							<div class="keyvalue">
-								<div class="key">@(Average daily traffic) <span class="gray">(@(last week))</span></div>
-								<ui-bind path="?.data.averageviews" config="text:(value || 0) + ''" class="value"></ui-bind>
-							</div>
+						</script>
+					</ui-bind>
+				</div>
+
+			</div>
+
+			<!-- The campaigns of the banner -->
+			<div class="card">
+				<div class="listhead">
+					<h3><i class="ti ti-bullhorn"></i>@(Campaigns)</h3>
+					<div class="listtools">
+						<ui-bind path="?.view.tabs" config="template" class="tabs" role="group" aria-label="@(Campaigns by state)">
+							<script type="text/html">
+								{{ foreach m in value }}
+								<button class="exec{{ if m.selected }} selected{{ fi }}" data-exec="?/tab" data-tab="{{ m.id }}" aria-pressed="{{ if m.selected }}true{{ else }}false{{ fi }}">{{ m.name }}<b>{{ m.count }}</b></button>
+								{{ end }}
+							</script>
+						</ui-bind>
+						<div class="search">
+							<ui-component name="searchinput" path="?.search" config="placeholder:@(Search)"></ui-component>
 						</div>
 					</div>
 				</div>
-				<div class="panel">
-					<label><i class="ti ti-rocket mr5"></i>@(Actions)</label>
-					<div class="padding">
-						<div class="keyvalues">
-							<div class="keyvalue">
-								<div class="key">
-									<ui-bind path="?.data.isdisabled" config="template">
-										<script type="text/html">
-											{{ if value }}@(Banner is disabled){{ else }}@(Banner is enabled){{ fi }}
-										</script>
-									</ui-bind>
-								</div>
-								<ui-bind path="?.data.isdisabled" config="checked:value===false">
-									<div class="toggler">
-										<label class="switch">
-												<input type="checkbox" class="exec" data-exec="?/toggle">
-											<span class="slider round"></span>
-										</label>
-									</div>
-								</ui-bind>
-							</div>
-							<div class="keyvalue nbb">
-								<div class="key">
-									@(Active campaigns)
-								</div>
-								<ui-bind path="?.data.campaigns" config="text:(value || 0) + ''" class="value"></ui-bind>
-							</div>
-							<button class="exec bannerbtn" data-exec="?/intro">@(Set up a banner on your website)</button>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-
-		<ui-bind path="?.items" config="show">
-			<div class="padding npb">
-				<div class="search">
-					<ui-component name="searchinput" path="?.search" config="autofocus:1;placeholder:@(Search)"></ui-component>
-				</div>
-			</div>
-		</ui-bind>
-
-		<ui-component name="empty" path="?.items.items" config="parent:.ui-scrollbar-area;margin:255;icon:ti ti-check-circle green">
-			<script type="text/html">
-				<div>@(You don't have any campaigns.)</div>
-				<div class="mt5">
-					<span class="link exec" data-exec="?/create"><i class="ti ti-plus-circle green mr5"></i>@(Create)</span>
-				</div>
-			</script>
-
-			<div class="padding campaigns">
-				<ui-bind path="?.items.items" config="template:figure" class="listing block">
+				<ui-bind path="?.view.list" config="template" class="block">
 					<script type="text/html">
+						{{ if value && value.length }}
+						<div class="crow headrow"><span style="grid-column:span 2">@(Campaign)</span><span class="cstate">@(State)</span><span class="cprogress">@(Progress to the limit)</span><span class="ctr">@(Click rate)</span><span></span></div>
 						{{ foreach m in value }}
-							<figure class="exec" data-exec="?/detail" data-id="{{ m.id }}">
-								<section class="{{ if !m.iscompleted }}active{{ fi }}">
-									<div class="status">{{ m.iscompleted | status(m.isdisabled) }}</div>
-									<div class="name">
-										<span class="exec" data-exec="?/preview" title="@(Preview)" data-id="preview" data-prevent="true"><i class="ti ti-image mr5 hidden-sm"></i></span>
-										<span>{{ if m.isdisabled && m.iscompleted }}<div class="badge badge-small badge-red mr5">@(Disabled)</div>{{ fi }}{{ m.name }}</span>
-									</div>
-
-									<div class="options">
-										<i class="ti ti-cog exec" data-exec="?/options" data-prevent="true"></i>
-									</div>
-									<div class="limit">
-										<span>{{ if m.dtend }}<span title="@(Campaign end date)">{{ m.dtend | format('dd.MM.yyyy')}}</span>{{ else }}<span title="@(Limit)">{{ m.count }} {{ m.limit }}</span>{{ fi }}</span>
-									</div>
-									<div class="date">
-										<span title="@(Campaign start date)"><i class="ti ti-clock mr5"></i>{{ m.dtbeg | format('dd.MM.yyyy') }}</span>
-									</div>
-
-									<div class="prediction hidden-sm">
-										<span class="mr5">@(Prediction:)</span>
-										<span>{{ m.prediction }}</span>
-									</div>
-									<div class="clicks hidden-sm">
-										<span title="@(Campaign clicks)"><i class="ti ti-pointer mr5"></i>{{ m.clicks }}</span>
-									</div>
-									<div class="views hidden-sm">
-										<span title="@(Campaign views)"><i class="ti ti-eye mr5"></i>{{ m.views }}</span>
-									</div>
-									<div class="customer hidden-sm">
-										{{ if m.customer }}<span class="badge badge-small badge-silver ml5" title="@(Customer)">{{ m.customer }}</span>{{ fi }}
-									</div>
-								</section>
-							</figure>
+						<div class="crow exec{{ if m.iscompleted }} completed{{ fi }}" data-exec="?/detail" data-id="{{ m.id }}">
+							{{ if m.photo }}<span class="cicon" tabindex="0" data-photo="{{ m.photo }}" data-size="{{ m.size }}" aria-label="@(Picture of the campaign)"><i class="ti ti-image"></i></span>{{ else }}<span class="cicon none" aria-label="@(No picture)"><i class="ti ti-image"></i></span>{{ fi }}
+							<div style="min-width:0"><div class="cname">{{ m.name }}</div><div class="csub">{{ m.target }}</div></div>
+							<div class="cstate"><span class="pill {{ m.state }}">{{ if m.state === 'paused' }}<i class="ti ti-pause"></i>{{ else if m.state === 'completed' }}<i class="ti ti-check"></i>{{ else }}<span class="dot"></span>{{ fi }}{{ m.statename }}</span></div>
+							<div class="cprogress" style="min-width:0"><div class="csub">{{ m.progresstext }}</div><div class="progress{{ if m.iscompleted }} done{{ fi }}"><i style="width:{{ m.progress }}%"></i></div><div class="csub">{{ m.dates }}</div></div>
+							<div class="ctr"><b>{{ m.ctr }}</b><div class="csub">{{ m.clickstext }}</div></div>
+							<span class="cmenu exec" data-exec="?/options" data-id="{{ m.id }}" data-prevent="true" aria-label="@(Options)"><i class="ti ti-ellipsis-h"></i></span>
+						</div>
 						{{ end }}
+						{{ else if value }}
+						<div class="listempty">{{ if value.searched }}@(No campaign matches the search.){{ else }}@(No campaigns here.) <span class="link exec" data-exec="?/create">@(Create a campaign)</span>{{ fi }}</div>
+						{{ fi }}
 					</script>
 				</ui-bind>
+				<!-- Only when there is more than one page -->
+				<ui-bind path="?.items.pages" config="show:value > 1" class="hidden block">
+					<ui-component name="pagination" path="?.items" config="exec:?/pagination;pages:# pages,# page,# pages,# pages;items:# items,# item,# items,# items"></ui-component>
+				</ui-bind>
 			</div>
-		</ui-component>
+
+		</div>
 	</ui-component>
 
-	<ui-component name="pagination" path="?.items" config="exec:?/pagination;pages:# pages,# page,# pages,# pages;items:# items,# item,# items,# items"></ui-component>
-
+	<!-- The codes for the websites, a click copies them (the button "Set up a banner on your website" opens it) -->
 	<ui-component name="intro" path="showintro" config="if:advert;width:700" class="hidden">
 		<figure>
 			<div class="padding">
@@ -219,12 +220,6 @@
 			</div>
 		</figure>
 	</ui-component>
-
-	<div class="floatingbox" data-id="preview">
-		<ui-bind path="?.preview" config="src:value" child="img">
-			<img alt="" class="img-responsive" style="max-height:400px"/>
-		</ui-bind>
-	</div>
 </ui-plugin>
 
 <ui-component name="importer" path="*form" config="if:formcampaign;url:@{#}/~ID~/forms/campaign.html"></ui-component>
@@ -232,15 +227,84 @@
 <script>
 	PLUGIN(function(exports) {
 
+		var tab = 'all';
+		var totals = null;
+		var DEVICES = { all: '@(All devices)', desktop: '@(Desktop)', mobile: '@(Phones)', tablet: '@(Tablets)' };
+		var language = () => document.documentElement.lang || 'en';
+		var num = (value, decimals) => new Intl.NumberFormat(language(), { maximumFractionDigits: decimals || 0 }).format(value || 0);
+		var date = value => value ? new Date(value).format('d. M. yyyy') : '';
+		// The colour of the banner (#RRGGBB), or the colour of the app
+		var colorof = m => (/^#[0-9a-f]{6}$/i).test((m && m.color) || '') ? m.color : '#4285F4';
+		// The address of a campaign without https:// and www.
+		var target = url => (url || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+
 		exports.reload = function() {
 			var params = NAV.params;
 			exports.set('id', params[0]);
+			tab = 'all';
+			totals = null;
+			bind();
 			exports.refresh();
+		};
+
+		exports.hide = function() {
+			preview.hide();
+		};
+
+		// The picture of a campaign, shown next to its icon (one for the page, in <body>: the card would cut it)
+		var preview = {};
+		preview.el = null;
+
+		preview.show = function(icon) {
+			if (!preview.el) {
+				preview.el = document.createElement('div');
+				preview.el.className = 'wm-preview';
+				preview.el.innerHTML = '<img alt="" /><div></div>';
+				document.body.appendChild(preview.el);
+			}
+			var img = preview.el.firstChild;
+			var place = function() {
+				var rect = icon.getBoundingClientRect();
+				var w = preview.el.offsetWidth, h = preview.el.offsetHeight;
+				// On the right of the icon, in the window
+				var left = Math.min(window.innerWidth - w - 8, rect.right + 10);
+				var top = Math.max(8, Math.min(window.innerHeight - h - 8, rect.top + rect.height / 2 - h / 2));
+				preview.el.style.left = left + 'px';
+				preview.el.style.top = top + 'px';
+			};
+			img.onload = place;
+			img.src = icon.getAttribute('data-photo');
+			preview.el.lastChild.textContent = icon.getAttribute('data-size') || '';
+			place();
+			preview.el.classList.add('visible');
+		};
+
+		preview.hide = function() {
+			preview.el && preview.el.classList.remove('visible');
+		};
+
+		var bind = function() {
+			if (bind.done)
+				return;
+			bind.done = true;
+			var root = exports.element[0];
+			var over = function(e) {
+				var icon = e.target.closest && e.target.closest('.cicon[data-photo]');
+				icon && root.contains(icon) && preview.show(icon);
+			};
+			var out = function(e) {
+				var icon = e.target.closest && e.target.closest('.cicon[data-photo]');
+				icon && !icon.contains(e.relatedTarget) && preview.hide();
+			};
+			root.addEventListener('mouseover', over);
+			root.addEventListener('mouseout', out);
+			root.addEventListener('focusin', over);
+			root.addEventListener('focusout', out);
 		};
 
 		// The banner is loaded first: the prediction of every campaign needs its average views
 		exports.refresh = function(el) {
-			el && el.find('i').aclass('ti-spin').rclass('ti-spin', 1000);
+			el && el.find && el.find('i').aclass('ti-spin').rclass('ti-spin', 1000);
 			exports.bannerdata(() => exports.filter());
 		};
 
@@ -257,11 +321,13 @@
 				if (!(response instanceof Array)) {
 					for (var item of response.items) {
 						item.averageviews = model.data.averageviews;
-						item.campaigns = 2;
+						// The views of the banner are shared by its running campaigns
+						item.campaigns = model.data.campaigns || 1;
 						item.prediction = FUNC.prediction(item);
 					}
 				}
 				exports.set('items', response);
+				exports.draw();
 			});
 		};
 
@@ -280,8 +346,122 @@
 				BREADCRUMB.add('@(Banners)', '/banners/')(response.name, NAV.url);
 				exports.set('data', response);
 				exports.bannersetup();
+				exports.draw();
 				callback && callback();
 			});
+		};
+
+		// Everything on the page from the banner and its campaigns (nothing new is read from the server)
+		exports.draw = function() {
+			var model = exports.model;
+			var data = model.data;
+			if (!data)
+				return;
+
+			var items = model.items && model.items.items instanceof Array ? model.items.items : [];
+			var color = colorof(data);
+			var view = {};
+
+			// The panel Actions: the state of the banner, its running campaigns and its size
+			view.head = {
+				meta: [data.size ? data.size.replace('x', ' × ') + ' px' : '', DEVICES[data.device] || DEVICES.all].filter(Boolean).join(' · '),
+				isdisabled: !!data.isdisabled,
+				running: num(data.campaigns)
+			};
+
+			// The last 7 days from "stats" (index 0 is Sunday): from 6 days ago to today
+			var today = new Date().getDay();
+			var week = [];
+			for (var i = 6; i >= 0; i--) {
+				var day = (today - i + 7) % 7;
+				var dt = new Date(Date.now() - i * 86400000);
+				// Today from "visitors": stats of today's weekday still holds the same day of the last week
+				week.push({ value: i === 0 ? +data.visitors || 0 : +((data.stats || [])[day]) || 0, day: dt.toLocaleDateString(language(), { weekday: 'short' }), name: dt.toLocaleDateString(language(), { weekday: 'long' }), today: i === 0 });
+			}
+			var max = Math.max.apply(null, week.map(d => d.value)) || 1;
+			var weektotal = week.reduce((n, d) => n + d.value, 0);
+			view.week = week.map(d => ({ text: num(d.value), height: Math.max(3, Math.round(d.value / max * 100)), day: d.day, today: d.today, color: data.isdisabled ? '#A3A8B0' : color }));
+
+			// The campaigns of this page: clicks, views and their states
+			var views = 0, clicks = 0, paused = 0, completed = 0;
+			items.forEach(function(m) {
+				views += m.views || 0;
+				clicks += m.clicks || 0;
+				m.iscompleted ? completed++ : m.isdisabled && paused++;
+			});
+			// While searching, the click rate stays the one of all the campaigns (not of the ones found)
+			if (model.search && totals)
+				views = totals.views, clicks = totals.clicks;
+			else
+				totals = { views: views, clicks: clicks };
+			var total = model.items ? model.items.count || items.length : 0;
+			var onepage = !model.items || (model.items.pages || 1) <= 1;
+			view.views = [
+				{ name: '@(Views today)', value: num(data.visitors) },
+				{ name: '@(Views in 7 days)', value: num(weektotal) },
+				{ name: '@(Average daily traffic)', hint: '@(last week)', value: num(data.averageviews) },
+				{ name: '@(Click rate of the campaigns)', hint: num(clicks) + ' @(clicks)', value: views ? num(100 * clicks / views, 1) + ' %' : '—' }
+			];
+
+			// The filters: all, running, paused, completed (of this page of the campaigns)
+			var state = m => m.iscompleted ? 'completed' : m.isdisabled ? 'paused' : 'running';
+			var counts = { all: items.length, running: 0, paused: 0, completed: 0 };
+			items.forEach(m => counts[state(m)]++);
+			view.tabs = [['all', '@(All)'], ['running', '@(Running)'], ['paused', '@(Paused)'], ['completed', '@(Completed)']].map(t => ({ id: t[0], name: t[1], count: counts[t[0]], selected: tab === t[0] }));
+
+			var size = data.size ? data.size.replace('x', ' × ') + ' px' : '';
+			var NAMES = { running: '@(Running)', paused: '@(Paused)', completed: '@(Completed)' };
+			var now = Date.now();
+			var list = items.filter(m => tab === 'all' || state(m) === tab).map(function(m) {
+				var progress = 0, text = '';
+				var beg = m.dtbeg ? new Date(m.dtbeg).getTime() : 0;
+				var end = m.dtend ? new Date(m.dtend).getTime() : 0;
+				if (m.limit === 'date' && beg && end) {
+					progress = (now - beg) / (end - beg);
+					text = '@(until) ' + date(m.dtend);
+				} else if (m.limit === 'clicks') {
+					progress = m.count ? (m.clicks || 0) / m.count : 0;
+					text = num(m.clicks) + ' / ' + num(m.count) + ' @(clicks)';
+				} else {
+					progress = m.count ? (m.views || 0) / m.count : 0;
+					text = num(m.views) + ' / ' + num(m.count) + ' @(views)';
+				}
+				if (m.iscompleted)
+					progress = 1;
+				// The end: its date, or at the pace of the banner (its views shared by the running campaigns)
+				var ends = '';
+				if (m.iscompleted)
+					ends = '@(completed)';
+				else if (end)
+					ends = '@(ends) ' + date(end);
+				else if (m.limit === 'views' && data.averageviews) {
+					var days = Math.ceil(Math.max(0, m.count - (m.views || 0)) / (data.averageviews / (data.campaigns || 1)));
+					ends = '@(ends about) ' + new Date(now + days * 86400000).toLocaleDateString(language(), { month: 'long', year: 'numeric' });
+				}
+				return {
+					id: m.id,
+					name: m.name,
+					photo: m.photo || '',
+					size: size,
+					target: [m.customer, target(m.url)].filter(Boolean).join(' · '),
+					state: state(m),
+					statename: NAMES[state(m)],
+					iscompleted: !!m.iscompleted,
+					progress: Math.round(Math.max(0, Math.min(1, progress)) * 1000) / 10,
+					progresstext: text,
+					dates: [m.dtbeg ? '@(from) ' + date(m.dtbeg) : '', ends].filter(Boolean).join(' · '),
+					ctr: m.views ? num(100 * (m.clicks || 0) / m.views, 1) + ' %' : '—',
+					clickstext: num(m.clicks) + ' ' + (m.clicks === 1 ? '@(click)' : '@(clicks)')
+				};
+			});
+			list.searched = !!model.search;
+			view.list = list;
+			exports.set('view', view);
+		};
+
+		exports.tab = function(el) {
+			tab = el.attrd('tab');
+			exports.draw();
 		};
 
 		exports.updatebanner = function(el) {
@@ -311,7 +491,8 @@
 			data.width = +size[0];
 			data.height = +size[1];
 			data.averageviews = model.averageviews;
-			data.campaigns = 2;
+			// The new campaign shares the views with the running ones
+			data.campaigns = (model.campaigns || 0) + 1;
 			data.clicks = 0;
 
 			SET('formcampaign @default', data);
@@ -328,22 +509,10 @@
 				response.width = +size[0];
 				response.height = +size[1];
 				response.averageviews = model.averageviews;
-				response.campaigns = model.campaigns;
+				response.campaigns = model.campaigns || 1;
 				SET('formcampaign @default', response);
 				SET('*form', 'formcampaign');
 			});
-		};
-
-		exports.preview = function(el) {
-			var items = exports.model.items.items;
-			var id = el.closest('figure').attrd('id');
-			var img = items.findItem('id', id).photo;
-			exports.set('preview', img);
-
-			var opt = {};
-			opt.element = el;
-			opt.id = el.attrd('id');
-			SETTER('floatingbox/show', opt);
 		};
 
 		exports.pagination = function(page, el) {
@@ -354,7 +523,7 @@
 			var model = exports.model.data;
 
 			model.container = '<div class="x" data-id="' + model.id + '"></div>';
-			model.scr = '<scr' + 'ipt src="' + location.origin + '/x.min.js" async defer></scr'+'ipt>';
+			model.scr = '<scr' + 'ipt src="' + location.origin + '/x.min.js" async defer></scr' + 'ipt>';
 			exports.upd('data');
 		};
 
@@ -364,12 +533,15 @@
 				el.css('background-color', '#f8f8f8');
 				EXEC('-notify/success @hideloading', '@(Copied to clipboard.)');
 			}, 200);
-
 			EXEC('-clipboard/copy', el.text());
 		};
 
+		exports.intro = function() {
+			SET('showintro', 'advert');
+		};
+
 		exports.options = function(el) {
-			var id = ATTRD(el);
+			var id = el.attrd('id');
 			var ads = exports.model.items.items;
 			var item = ads.findItem('id', id);
 			var opt = {};
@@ -432,12 +604,9 @@
 
 			exports.tapi('Banners|disable ERROR', { id: model.id }, function() {
 				exports.upd('data.isdisabled');
+				exports.draw();
 				EXEC('-notify/success @hideloading', model.isdisabled ? '@(The banner has been disabled)' : '@(The banner has been enabled)');
 			});
-		};
-
-		exports.intro = function() {
-			SET('showintro', 'advert');
 		};
 
 		exports.watch('search', function(value) {
@@ -446,28 +615,14 @@
 
 	});
 
-	Thelpers.status = function(value, isdisabled) {
-		var status = '';
-
-		if (value) {
-			status = '<div style="color:#A0A0A0"><i class="ti ti-check-circle mr5" style="color:#A0A0A0"></i><span class="hidden-sm">@(Campaign is completed)</span></div>';
-		} else {
-			if (isdisabled)
-				status = '<div style="color:orange"><i class="ti ti-pause mr5" style="color:orange"></i><span class="hidden-sm">@(Campaign is paused)</span></div>';
-			else
-				status = '<div><i class="ti ti-circle-notch ti-spin mr5" style="color:#4285F4"></i><span class="hidden-sm">@(Campaign is active)</span></div>';
-		}
-
-		return status;
-	};
-
+	// The prediction of a campaign (the form of a campaign shows it): model.campaigns is the number of running campaigns
 	FUNC.prediction = function(model) {
 		if (model.limit === 'date') {
 			if (!model.averageviews)
 				return DEF.empty;
 			var duration = Math.abs(model.dtend - model.dtbeg);
 			var allviews = Math.ceil(duration / (1000 * 60 * 60 * 24)) * model.averageviews;
-			return Math.ceil(allviews / model.campaigns).pluralize('@(# views,# view,# views,# views)');
+			return Math.ceil(allviews / (model.campaigns || 1)).pluralize('@(# views,# view,# views,# views)');
 		} else if (model.limit === 'views') {
 			if (!model.averageviews)
 				return DEF.empty;
@@ -479,5 +634,4 @@
 
 		return (model.count - model.clicks).pluralize('@(# clicks,# click,# clicks,# clicks)');
 	};
-
 </script>

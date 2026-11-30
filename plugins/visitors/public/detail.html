@@ -1,31 +1,95 @@
 <style>
 	.CLASS .vbody { max-width: 1200px; margin: 0 auto; }
 	.CLASS .card { padding: 16px; border: 1px solid #E5E5E5; border-radius: var(--radius); background: #FFF; }
-	.CLASS .card h3 { margin: 0 0 12px; font-size: 14px; }
-	.CLASS .card h3 i { margin-right: 6px; color: #666; }
-	.CLASS .card h3 .sub { margin-left: 4px; font-weight: normal; color: #888; font-size: 12px; }
+	.CLASS .card h3 { margin: 0 0 12px; font-size: 14px; display: flex; align-items: baseline; gap: 6px; }
+	.CLASS .card h3 i { color: #666; }
+	.CLASS .card h3 .sub { font-weight: normal; color: #888; font-size: 12px; }
+	.CLASS .card h3 .sub:before { content: '·'; margin-right: 6px; color: #C0C0C0; }
 	.CLASS .block12 { margin-bottom: 12px; }
 	.CLASS .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-	.CLASS .top { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 12px; margin-bottom: 12px; align-items: start; }
-	.CLASS .now { text-align: center; padding: 6px 0 14px; }
-	/* The donut in the middle of its card, without a card of its own */
-	.CLASS .top .ui-sharechart { border: 0; padding: 0; box-shadow: none; background: transparent; }
-	.CLASS .top .ui-sharechart-content { justify-content: center; }
-	.CLASS .top .ui-sharechart-donut { margin: 0 auto; }
-	.CLASS .top .ui-sharechart-legend { flex: 1 1 100%; }
-	.CLASS .now b { display: block; font-size: 52px; line-height: 1.1; }
-	.CLASS .now span { color: #555; font-size: 13px; }
+
+	/* The top bar of the page: the period on the left, the visitors now on the right */
+	.CLASS .headbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+	.CLASS .ranges { display: inline-flex; box-sizing: border-box; height: 34px; background: #E8EBEF; border: 1px solid #D9DDE3; border-radius: 9px; padding: 2px; gap: 2px; }
+	.CLASS .ranges button { border: 0; background: transparent; border-radius: 7px; padding: 0 12px; font-size: 12px; color: #5F6670; cursor: pointer; font-family: inherit; }
+	.CLASS .ranges button:hover { color: #1F2328; }
+	.CLASS .ranges button.selected { background: #FFF; color: #1F2328; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06); }
+	.CLASS .ranges button:focus-visible { outline: 2px solid var(--color); outline-offset: 1px; }
+	/* The visitors now: big and green while somebody is on the site */
+	/* The period and the visitors now are as high as each other; every part of the pill is centred on its middle line */
+	.CLASS .livepill { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; height: 34px; font-size: 12px; color: #5F6670; background: #FFF; border: 1px solid #E5E5E5; border-radius: 9px; padding: 0 12px 0 11px; }
+	.CLASS .livepill .texts { display: flex; align-items: center; gap: 10px; height: 100%; }
+	.CLASS .livepill .count { display: flex; align-items: center; gap: 5px; line-height: 1; color: #1F2328; font-weight: bold; font-size: 12px; }
+	.CLASS .livepill .count b { font-size: 17px; line-height: 1; font-variant-numeric: tabular-nums; }
+	.CLASS .livepill .sep { width: 1px; height: 14px; background: #E5E5E5; }
+	.CLASS .livepill .last { font-size: 12px; line-height: 1; }
+	.CLASS .livepill .dot { width: 8px; height: 8px; border-radius: 50%; background: #A3A8B0; flex: none; }
+	.CLASS .livepill.active { border-color: #16A34A; background: #16A34A; color: #E8F7EE; }
+	.CLASS .livepill.active .count { color: #FFF; }
+	.CLASS .livepill.active .sep { background: rgba(255,255,255,0.35); }
+	.CLASS .livepill.active .dot { background: #FFF; animation: livepulse 2s infinite; }
+	@keyframes livepulse { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.7); } 70% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+
+	/* The numbers of the period, with the change against the period before */
+	/* In one line when they fit, otherwise the tiles of the last line share its whole width (no empty place) */
+	.CLASS .kpis { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+	.CLASS .kpi { flex: 1 1 170px; padding: 14px 16px; border: 1px solid #E5E5E5; border-radius: var(--radius); background: #FFF; min-width: 0; }
+	.CLASS .kpi-label { font-size: 12px; color: #808080; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.CLASS .kpi-value { font-size: 24px; font-weight: bold; line-height: 32px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.CLASS .kpi-change { font-size: 11px; color: #A0A0A0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.CLASS .kpi-change b { margin-right: 4px; }
+	.CLASS .kpi-change .up { color: #15803D; }
+	.CLASS .kpi-change .down { color: #DC2626; }
+	.CLASS .kpi-change .flat { color: #808080; }
+
+	/* The icons in the titles of the components, like the titles of the cards */
+	.CLASS [class$="-title"] > i.ti { margin-right: 6px; color: #666; }
+	/* The paths of the pages in a monospace font */
+	.CLASS .pagestable .ui-statstable-text { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+	/* The number inside its bar, not on its edge (the bar ends 4 px from the cell) */
+	.CLASS .pagestable .ui-statstable-barcell { padding-right: 12px; }
+	.CLASS .pagestable th:last-child { padding-right: 12px; }
+	.CLASS .note { color: #909090; font-size: 11px; margin: 6px 2px 0; text-align: right; }
+
+	/* Sources: the donut without its legend, next to a table like the one of the pages, a bar in the colour of each source */
+	.CLASS .breakdown { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; align-items: stretch; }
+	.CLASS .srcwrap { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; align-items: center; }
+	.CLASS .srcwrap .ui-sharechart { border: 0; padding: 0; box-shadow: none; background: transparent; }
+	.CLASS .srcwrap .ui-sharechart-title, .CLASS .srcwrap .ui-sharechart-legend { display: none; }
+	.CLASS .srcwrap .ui-sharechart-content { justify-content: center; }
+	.CLASS .srcwrap .ui-sharechart-donut { margin: 0 auto; }
+	.CLASS .srctable { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+	.CLASS .srctable th { font-size: 11px; font-weight: bold; color: #909090; text-transform: uppercase; letter-spacing: 0.4px; text-align: left; padding: 0 0 7px; border-bottom: 1px solid #EEE; }
+	.CLASS .srctable td { padding: 0; height: 34px; border-bottom: 1px solid #F3F3F3; }
+	.CLASS .srctable tr:last-child td { border-bottom: 0; }
+	.CLASS .srctable .r { text-align: right; }
+	.CLASS .srctable .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.CLASS .srctable .sq { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 8px; vertical-align: 0; }
+	.CLASS .srctable .barcell { position: relative; text-align: right; padding-right: 8px; font-weight: bold; font-variant-numeric: tabular-nums; }
+	.CLASS .srctable .barcell i { position: absolute; right: 0; top: 7px; bottom: 7px; border-radius: 4px; opacity: 0.16; }
+	.CLASS .srctable .barcell span { position: relative; }
+	.CLASS .srctable .pct { color: #808080; font-size: 12px; font-variant-numeric: tabular-nums; }
+	.CLASS .srctable tr.zero td { color: #B0B0B0; }
+	.CLASS .srctable tr.zero .barcell { font-weight: normal; }
+
+	/* Devices as one split bar, and the visitors now */
+	.CLASS .stack { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #F1F2F4; margin-bottom: 8px; }
+	.CLASS .stack div { height: 100%; }
 	.CLASS .rows { margin: 0; padding: 0; list-style: none; }
-	.CLASS .rows li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #F0F0F0; font-size: 13px; }
+	.CLASS .rows li { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #F3F3F3; font-size: 13px; }
 	.CLASS .rows li:last-child { border-bottom: 0; }
-	.CLASS .rows li .sq { width: 10px; height: 10px; border-radius: 2px; flex: none; }
-	.CLASS .rows li b { margin-left: auto; font-weight: 600; }
-	.CLASS .rows li small { color: #888; min-width: 52px; text-align: right; }
-	.CLASS .rows li small.up { color: #15803D; }
-	.CLASS .rows li small.down { color: #B91C1C; }
-	.CLASS .split { display: flex; height: 22px; border-radius: var(--radius); overflow: hidden; margin-top: 10px; font-size: 11px; color: #FFF; }
-	.CLASS .split div { display: flex; align-items: center; padding: 0 8px; white-space: nowrap; overflow: hidden; min-width: 0; }
-	.CLASS .boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+	.CLASS .rows li .sq { width: 9px; height: 9px; border-radius: 2px; flex: none; }
+	.CLASS .rows li i { color: #808080; width: 14px; text-align: center; }
+	.CLASS .rows li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+	.CLASS .rows li small { color: #808080; min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+	.CLASS .nowtitle { margin-top: 18px !important; }
+	.CLASS .nowempty { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #808080; padding: 4px 0; }
+	.CLASS .nowempty .dot { width: 7px; height: 7px; border-radius: 50%; background: #C4C8CE; flex: none; }
+	.CLASS .nowlist li { font-size: 12px; }
+	.CLASS .nowlist .time { color: #909090; font-variant-numeric: tabular-nums; flex: none; width: 56px; }
+	.CLASS .nowlist .path { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+	.CLASS .nowlist .type { color: #808080; flex: none; margin-left: auto; }
+
 	/* Every cell in one line, cut with … when it does not fit, so no text goes over the next column; a narrow window
 	   scrolls the table sideways */
 	.CLASS .livetable { overflow-x: auto; }
@@ -33,22 +97,34 @@
 	.CLASS .livetable td { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.CLASS .livetable .code { font-family: monospace; font-size: 11px; background: #F0F0F0; border-radius: 3px; padding: 1px 4px; color: #555; }
 	.CLASS .livetable .new { font-size: 10px; background: #16A34A; color: #FFF; border-radius: 3px; padding: 1px 5px; margin-right: 4px; }
-	.CLASS .livetable .path { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: bottom; }
+	.CLASS .livetable .path { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: bottom; font-family: Menlo, Consolas, monospace; font-size: 12px; }
 	.CLASS .livetable .gray { color: #888; }
+
 	.CLASS .years { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
 	.CLASS .years button { border: 1px solid transparent; background: transparent; border-radius: var(--radius); padding: 4px 10px; font-size: 12px; cursor: pointer; color: var(--color); }
 	.CLASS .years button.selected { border-color: #DDD; background: #F5F5F5; color: #000; font-weight: bold; }
 	.CLASS .years button:focus-visible { outline: 2px solid var(--color); outline-offset: 1px; }
 	.CLASS .totals { display: flex; justify-content: space-between; color: #555; font-size: 12px; margin-top: 4px; }
+	/* Where the visits of the year came from: the bar, with its legend under it (also the small sources) */
+	.CLASS .split { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 14px; }
+	.CLASS .split div { height: 100%; }
+	.CLASS .splitlegend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 12px; color: #5F6670; }
+	.CLASS .splitlegend span { display: inline-flex; align-items: center; gap: 6px; }
+	.CLASS .splitlegend i { width: 9px; height: 9px; border-radius: 2px; }
+	.CLASS .splitlegend b { color: #1F2328; }
+
+	.CLASS .mapgrid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+	.CLASS .mapgrid .ui-worldmap { max-width: 720px; }
 	.CLASS .nodata { padding: 40px 20px; text-align: center; color: gray; }
 	.CLASS .nodata .code { display: inline-block; margin-top: 10px; padding: 8px 10px; border-radius: var(--radius); background: rgba(0,0,0,0.05); font-size: 12px; }
-	/* The period: buttons in the middle above the cards, the chosen one marked */
-	.CLASS .ranges { display: flex; justify-content: center; }
-	.CLASS .ranges button.selected { background-color: #EEE; font-weight: bold; color: #000; }
 	.CLASS .extend { display: flex; align-items: center; gap: 6px; margin-right: 6px; }
 	.CLASS .extend:empty { display: none; }
 	@media(max-width: 1000px) {
-		.CLASS .top, .CLASS .two, .CLASS .boxes { grid-template-columns: minmax(0, 1fr); }
+		.CLASS .breakdown, .CLASS .two, .CLASS .mapgrid { grid-template-columns: minmax(0, 1fr); }
+	}
+	@media(max-width: 640px) {
+		.CLASS .kpi { flex-basis: 130px; }
+		.CLASS .srcwrap { grid-template-columns: minmax(0, 1fr); }
 	}
 </style>
 
@@ -70,64 +146,98 @@
 				</div>
 			</ui-bind>
 
-			<ui-component name="tabmenu" path="?.range" config="selector:button;attr:range" class="ranges toolbar m" role="group" aria-label="@(Period)">
-				<button class="exec" data-exec="?/range" data-range="24h">@(24 hours)</button><button class="exec" data-exec="?/range" data-range="7d">@(7 days)</button><button class="exec" data-exec="?/range" data-range="30d">@(30 days)</button><button class="exec" data-exec="?/range" data-range="12m">@(12 months)</button>
-			</ui-component>
+			<!-- The period on the left, the visitors now on the right -->
+			<div class="headbar">
+				<ui-component name="tabmenu" path="?.range" config="selector:button;attr:range" class="ranges" role="group" aria-label="@(Period)">
+					<button class="exec" data-exec="?/range" data-range="24h">@(24 hours)</button><button class="exec" data-exec="?/range" data-range="7d">@(7 days)</button><button class="exec" data-exec="?/range" data-range="30d">@(30 days)</button><button class="exec" data-exec="?/range" data-range="12m">@(12 months)</button>
+				</ui-component>
+				<ui-bind path="?.now" config="template" aria-live="polite">
+					<script type="text/html">{{ if value }}<span class="livepill{{ if value.count }} active{{ fi }}" title="@(Visitors in the last 5 minutes)"><span class="dot"></span><span class="texts"><span class="count"><b>{{ value.count }}</b>@(online)</span><span class="sep"></span><span class="last">{{ value.text }}</span></span></span>{{ fi }}</script>
+				</ui-bind>
+			</div>
 
-			<div class="top">
+			<!-- The numbers of the period, with the change against the period before -->
+			<ui-bind path="?.stats" config="template" class="kpis">
+				<script type="text/html">
+					{{ foreach m in value }}
+					<div class="kpi">
+						<div class="kpi-label">{{ m.name }}</div>
+						<div class="kpi-value">{{ m.text }}</div>
+						<div class="kpi-change">{{ if m.change }}<b class="{{ m.cls }}">{{ m.change }}</b>{{ m.versus }}{{ else }}—{{ fi }}</div>
+					</div>
+					{{ end }}
+				</script>
+			</ui-bind>
 
-				<!-- Now, where the visits come from, and the devices -->
+			<!-- The last page views, in memory only: the visitor is a code that changes every day, never an address.
+			     Only when there are some: the card "Right now" says it otherwise. -->
+			<ui-bind path="?.haslive" config="show" class="hidden block block12">
+				<ui-component name="table" path="?.livetable" config="highlight:0;border:0;noborder:1" class="card livetable" aria-label="@(Visits now)">
+					<script type="text/html" data-head="@(Type),@(Page),@(Device),@(Visitor),@(Time)" data-size="170px,0,190px,70px,70px" data-align="0,0,0,0,2"><tr><td title="{{ type }}">{{ if isnew }}<span class="new">+@(new)</span>{{ fi }}{{ type }}</td><td><span class="path" title="{{ path }}">{{ path }}</span></td><td class="gray"><i class="{{ icon }} mr5" aria-hidden="true"></i>{{ client }}</td><td><span class="code">{{ visitor }}</span></td><td class="gray">{{ time }}</td></tr></script>
+					<script type="text/html" data-type="empty">@(Nobody on the site right now.)</script>
+				</ui-component>
+			</ui-bind>
+
+			<div class="breakdown">
+
+				<!-- Where the visits come from: the donut and a table like the one of the pages, each source with its colour -->
 				<div class="card">
-					<ui-bind path="?.now" config="template" class="now block" aria-live="polite">
-						<script type="text/html"><b>{{ value.count }}</b><span>{{ value.text }}</span></script>
-					</ui-bind>
-					<ui-component name="sharechart" path="?.sources" config="type:donut;style:none;size:220;thickness:28;caption:@(visits);limit:8;sort:false">@(Visits by source)</ui-component>
-					<ui-bind path="?.devices" config="template" class="block mt10">
+					<h3><i class="ti ti-share-alt"></i>@(Sources)<ui-bind path="?.sourcesub" config="text" class="sub"></ui-bind></h3>
+					<div class="srcwrap">
+						<ui-component name="sharechart" path="?.sources" config="type:donut;style:none;size:170;thickness:22;caption:@(visits);limit:8;sort:false"></ui-component>
+						<ui-bind path="?.sourcerows" config="template" class="block">
+							<script type="text/html">
+								<table class="srctable">
+									<thead><tr><th>@(Source)</th><th class="r" style="width:42%">@(Visits)</th><th class="r" style="width:54px">@(Share)</th></tr></thead>
+									<tbody>
+									{{ foreach m in value }}
+									<tr{{ if !m.value }} class="zero"{{ fi }}><td class="name"><span class="sq" style="background:{{ m.color }}"></span>{{ m.name }}</td><td class="barcell"><i style="width:{{ m.bar }}%;background:{{ m.color }}"></i><span>{{ m.text }}</span></td><td class="r pct">{{ m.pct }} %</td></tr>
+									{{ end }}
+									</tbody>
+								</table>
+							</script>
+						</ui-bind>
+					</div>
+				</div>
+
+				<!-- The devices of the period, and the last page views -->
+				<div class="card">
+					<h3><i class="ti ti-mobile"></i>@(Devices)<span class="sub">@(page views)</span></h3>
+					<ui-bind path="?.devices" config="template" class="block">
 						<script type="text/html">
+							<div class="stack" role="img" aria-label="@(Page views by device)">{{ foreach m in value }}<div style="width:{{ m.pct }}%;background:{{ m.color }}" title="{{ m.name }}: {{ m.pct }} %"></div>{{ end }}</div>
 							<ul class="rows">
 							{{ foreach m in value }}
-							<li><i class="{{ m.icon }}" aria-hidden="true"></i>{{ m.name }}<b>{{ m.text }}</b><small>{{ m.pct }} %</small></li>
+							<li><span class="sq" style="background:{{ m.color }}" aria-hidden="true"></span><i class="{{ m.icon }}" aria-hidden="true"></i>{{ m.name }}<b>{{ m.text }}</b><small>{{ m.pct }} %</small></li>
 							{{ end }}
 							</ul>
 						</script>
 					</ui-bind>
+					<h3 class="nowtitle"><i class="ti ti-pointer"></i>@(Right now)<span class="sub">@(the last page views)</span></h3>
+					<ui-bind path="?.nowlist" config="template" class="block">
+						<script type="text/html">
+							{{ if value && value.length }}
+							<ul class="rows nowlist">
+							{{ foreach m in value }}
+							<li><span class="time">{{ m.time }}</span><span class="path" title="{{ m.path }}">{{ m.path }}</span><span class="type">{{ m.type }}</span></li>
+							{{ end }}
+							</ul>
+							{{ else }}
+							<div class="nowempty"><span class="dot"></span>@(Nobody on the site right now. New page views appear here.)</div>
+							{{ fi }}
+						</script>
+					</ui-bind>
 				</div>
+			</div>
 
-				<div>
-					<div class="boxes">
-						<div class="card">
-							<h3><i class="ti ti-globe"></i>@(Sources) <ui-bind path="?.periodname" config="text" class="sub"></ui-bind></h3>
-							<ui-bind path="?.sourcerows" config="template" class="block">
-								<script type="text/html">
-									<ul class="rows">
-									{{ foreach m in value }}
-									<li><span class="sq" style="background:{{ m.color }}" aria-hidden="true"></span>{{ m.name }}<b>{{ m.text }}</b><small>{{ m.pct }} %</small></li>
-									{{ end }}
-									</ul>
-								</script>
-							</ui-bind>
-						</div>
-						<div class="card">
-							<h3><i class="ti ti-users"></i>@(Statistics) <ui-bind path="?.periodname" config="text" class="sub"></ui-bind></h3>
-							<ui-bind path="?.stats" config="template" class="block">
-								<script type="text/html">
-									<ul class="rows">
-									{{ foreach m in value }}
-									<li>{{ m.name }}<b>{{ m.text }}</b><small class="{{ m.cls }}">{{ m.change }}</small></li>
-									{{ end }}
-									</ul>
-								</script>
-							</ui-bind>
-						</div>
-					</div>
+			<div class="block12">
+				<ui-component name="timechart" path="?.chart" config="type:area;height:260"><i class="ti ti-chart-line"></i>@(Page views and visitors)</ui-component>
+				<ui-bind path="?.chartnote" config="text" class="note"></ui-bind>
+			</div>
 
-					<!-- The last page views, in memory only: the visitor is a code that changes every day, never an address -->
-					<ui-component name="table" path="?.livetable" config="highlight:0;border:0;noborder:1" class="card livetable" aria-label="@(Visits now)">
-						<script type="text/html" data-head="@(Type),@(Page),@(Device),@(Visitor),@(Time)" data-size="170px,0,190px,70px,70px" data-align="0,0,0,0,2"><tr><td title="{{ type }}">{{ if isnew }}<span class="new">+@(new)</span>{{ fi }}{{ type }}</td><td><span class="path" title="{{ path }}">{{ path }}</span></td><td class="gray"><i class="{{ icon }} mr5" aria-hidden="true"></i>{{ client }}</td><td><span class="code">{{ visitor }}</span></td><td class="gray">{{ time }}</td></tr></script>
-						<script type="text/html" data-type="empty">@(Nobody on the site right now.)</script>
-					</ui-component>
-				</div>
-
+			<div class="two">
+				<ui-component name="statstable" path="?.pages" config="search:@(Find a page);limit:10;more:@(Show all);less:@(Show less);sort:views desc" class="pagestable"><i class="ti ti-file-alt"></i>@(Pages)</ui-component>
+				<ui-component name="rankchart" path="?.referrers" config="limit:10;more:@(Show all);less:@(Show less)"><i class="ti ti-link"></i>@(Where they come from)</ui-component>
 			</div>
 
 			<!-- A year by month -->
@@ -141,11 +251,11 @@
 				</ui-bind>
 				<div class="two" style="margin-bottom:0">
 					<div>
-						<ui-component name="timechart" path="?.yearvisits" config="type:bar;style:none;height:240;curve:false">@(Visits and visitors)</ui-component>
+						<ui-component name="timechart" path="?.yearvisits" config="type:bar;style:none;height:240;curve:false"><i class="ti ti-users"></i>@(Visits and visitors)</ui-component>
 						<ui-bind path="?.yeartotals.visits" config="text" class="totals"></ui-bind>
 					</div>
 					<div>
-						<ui-component name="timechart" path="?.yeardevices" config="type:bar;style:none;height:240;curve:false">@(Page views on desktop and on phones)</ui-component>
+						<ui-component name="timechart" path="?.yeardevices" config="type:bar;style:none;height:240;curve:false"><i class="ti ti-desktop"></i>@(Page views on desktop and on phones)</ui-component>
 						<ui-bind path="?.yeartotals.devices" config="text" class="totals"></ui-bind>
 					</div>
 				</div>
@@ -153,33 +263,34 @@
 					<script type="text/html">
 						<div class="split" role="img" aria-label="@(Where the visits of the year came from)">
 						{{ foreach m in value }}
-						<div style="width:{{ m.pct }}%;background:{{ m.color }}" title="{{ m.name }}: {{ m.pct }} %">{{ if m.pct >= 9 }}{{ m.name }} {{ m.pct }} %{{ fi }}</div>
+						<div style="width:{{ m.exact }}%;background:{{ m.color }}" title="{{ m.name }}: {{ m.pct }} %"></div>
+						{{ end }}
+						</div>
+						<div class="splitlegend">
+						{{ foreach m in value }}
+						<span><i style="background:{{ m.color }}"></i>{{ m.name }} <b>{{ m.pct }} %</b></span>
 						{{ end }}
 						</div>
 					</script>
 				</ui-bind>
 			</div>
 
+			<!-- The map in its own proportions next to the countries with the most visitors: the box stays low on a wide window -->
+			<div class="card block12">
+				<h3><i class="ti ti-globe"></i>@(Visitors by country)<ui-bind path="?.periodname" config="text" class="sub"></ui-bind></h3>
+				<div class="mapgrid">
+					<ui-component name="worldmap" path="?.countries" config="style:minimal;list:https://cdn.componentator.com/j-worldmap.json"></ui-component>
+					<ui-component name="rankchart" path="?.countrylist" config="style:minimal;limit:8;more:@(Show all);less:@(Show less)"></ui-component>
+				</div>
+			</div>
+
 			<div class="block12">
-				<ui-component name="timechart" path="?.chart" config="type:area;height:260">@(Page views and visitors)</ui-component>
+				<ui-component name="heatmap" path="?.heatmap" config="type:week"><i class="ti ti-fire"></i>@(Page views by day and hour)</ui-component>
 			</div>
 
 			<div class="two">
-				<ui-component name="statstable" path="?.pages" config="search:@(Find a page);limit:10;more:@(Show all);less:@(Show less);sort:views desc">@(Pages)</ui-component>
-				<ui-component name="rankchart" path="?.referrers" config="limit:10;more:@(Show all);less:@(Show less)">@(Where they come from)</ui-component>
-			</div>
-
-			<div class="block12">
-				<ui-component name="worldmap" path="?.countries" config="list:https://cdn.componentator.com/j-worldmap.json">@(Visitors by country)</ui-component>
-			</div>
-
-			<div class="block12">
-				<ui-component name="heatmap" path="?.heatmap" config="type:week">@(Page views by day and hour)</ui-component>
-			</div>
-
-			<div class="two">
-				<ui-component name="sharechart" path="?.browsers" config="caption:@(page views)">@(Browsers)</ui-component>
-				<ui-component name="rankchart" path="?.languages" config="limit:8;more:@(Show all);less:@(Show less)">@(Languages)</ui-component>
+				<ui-component name="sharechart" path="?.browsers" config="caption:@(page views)"><i class="ti ti-compass"></i>@(Browsers)</ui-component>
+				<ui-component name="rankchart" path="?.languages" config="limit:8;more:@(Show all);less:@(Show less)"><i class="ti ti-language"></i>@(Languages)</ui-component>
 			</div>
 
 		</div>
@@ -193,17 +304,21 @@
 		var year = 0;
 		var timer = null;
 		var lastlive = [];
+		var lastdata = null;
 		var DEVICES = { desktop: ['@(Desktop)', 'ti ti-desktop'], tablet: ['@(Tablet)', 'ti ti-tablet'], mobile: ['@(Mobile)', 'ti ti-mobile'] };
 		var RANGES = { '24h': '@(24 hours)', '7d': '@(7 days)', '30d': '@(30 days)', '12m': '@(12 months)' };
-		// Each source with its fixed colour (the same everywhere): the name in the lists and the type of a visit in the table
+		// Each source with its fixed colour (the same everywhere): the name in the lists, the type of a visit in the table
+		// and the short name in the table of the sources
 		var SOURCES = {
-			social: ['@(From social networks)', '#3B82F6', '@(Social network)'],
-			ads: ['@(From adverts)', '#F97316', '@(Advert)'],
-			search: ['@(From search engines)', '#22C55E', '@(Search engine)'],
-			ai: ['@(From AI apps)', '#14B8A6', '@(AI app)'],
-			web: ['@(From other websites)', '#9CA3AF', '@(Website)'],
-			direct: ['@(Direct visitors)', '#8B5CF6', '@(Direct visitor)']
+			social: ['@(From social networks)', '#3B82F6', '@(Social network)', '@(Social networks)'],
+			ads: ['@(From adverts)', '#F97316', '@(Advert)', '@(Adverts)'],
+			search: ['@(From search engines)', '#22C55E', '@(Search engine)', '@(Search engines)'],
+			ai: ['@(From AI apps)', '#14B8A6', '@(AI app)', '@(AI apps)'],
+			web: ['@(From other websites)', '#9CA3AF', '@(Website)', '@(Other websites)'],
+			direct: ['@(Direct visitors)', '#8B5CF6', '@(Direct visitor)', '@(Direct)']
 		};
+		// The devices in the split bar: the darkest is the most common kind on most sites
+		var DEVICECOLORS = { mobile: '#2563EB', desktop: '#60A5FA', tablet: '#BFDBFE' };
 		var ORDER = ['social', 'ads', 'search', 'ai', 'web', 'direct'];
 
 		var language = () => document.documentElement.lang || 'en';
@@ -280,8 +395,14 @@
 			var count = Object.keys(codes).length;
 			var last = lastlive[0];
 			var ago = last ? Math.max(0, Math.round((now - last.time) / 1000)) : 0;
-			var agotext = !last ? '@(Nobody yet)' : ago < 60 ? ago + ' @(seconds ago)' : ago < 3600 ? Math.round(ago / 60) + ' @(minutes ago)' : new Date(last.time).format('d MMM HH:mm');
-			exports.set('now', { count: count, text: (count === 1 ? '@(visitor now)' : '@(visitors now)') + ' · @(last visit:) ' + agotext });
+			// The live list is in memory only: after a restart the last hour with page views of the period says it (to the hour)
+			var lasthour = lastdata && lastdata.hours.length ? lastdata.hours[lastdata.hours.length - 1][0] : 0;
+			var agotext = last ? '@(last visit) ' + (ago < 60 ? ago + ' @(seconds ago)' : ago < 3600 ? Math.round(ago / 60) + ' @(minutes ago)' : new Date(last.time).format('d MMM HH:mm')) : lasthour ? '@(last visit) ' + new Date(lasthour).format('d MMM HH:00') : '@(no visits yet)';
+			exports.set('now', { count: count, text: agotext });
+			// The card "Right now": the last 5 page views of the last 30 minutes; the table under it shows the last 20
+			var recent = lastlive.filter(item => item.time > now - 30 * 60000);
+			exports.set('nowlist', recent.slice(0, 5).map(item => ({ time: new Date(item.time).format('HH:mm:ss'), path: item.path, type: item.source ? (SOURCES[item.source] || SOURCES.web)[2] : '@(Browsing)' })));
+			exports.set('haslive', recent.length > 0);
 			exports.set('livetable', lastlive.slice(0, 20).map(function(item) {
 				var device = DEVICES[item.device] || ['', 'ti ti-globe'];
 				return {
@@ -309,8 +430,9 @@
 				var total = data.sources.reduce((n, item) => n + item.value, 0);
 				exports.set('yearsplit', ORDER.map(function(key) {
 					var item = data.sources.find(s => s.name === key);
-					return { name: SOURCES[key][0], color: SOURCES[key][1], pct: item ? pct(item.value, total) : 0 };
-				}).filter(item => item.pct > 0));
+					var value = item ? item.value : 0;
+					return { name: SOURCES[key][3], color: SOURCES[key][1], pct: pct(value, total), exact: total ? (100 * value / total).toFixed(2) : 0, value: value };
+				}).filter(item => item.value > 0).sort((a, b) => b.value - a.value));
 			});
 		};
 
@@ -320,37 +442,47 @@
 			var visitors = data.series.map(p => p[2]);
 
 			exports.set('data', data);
+			lastdata = data;
+			exports.drawlive();
 			exports.set('empty', !data.views);
 
 			// Where the visits come from: the donut and the list, each source always with its colour
 			var total = data.sources.reduce((n, item) => n + item.value, 0);
 			var bykey = {};
 			data.sources.forEach(item => bykey[item.name] = item.value);
-			exports.set('sources', ORDER.filter(key => bykey[key]).map(key => ({ name: SOURCES[key][0], value: bykey[key], color: SOURCES[key][1] })));
-			exports.set('sourcerows', ORDER.map(key => ({ name: SOURCES[key][0], color: SOURCES[key][1], text: num(bykey[key]), pct: pct(bykey[key] || 0, total) })));
+			// The most visits first, in the donut and in the table, and the sources with none at the end of the table
+			var keys = ORDER.slice(0).sort((a, b) => (bykey[b] || 0) - (bykey[a] || 0));
+			var max = Math.max.apply(null, keys.map(key => bykey[key] || 0)) || 1;
+			exports.set('sources', keys.filter(key => bykey[key]).map(key => ({ name: SOURCES[key][3], value: bykey[key], color: SOURCES[key][1] })));
+			exports.set('sourcerows', keys.map(key => ({ name: SOURCES[key][3], color: SOURCES[key][1], value: bykey[key] || 0, text: num(bykey[key]), pct: pct(bykey[key] || 0, total), bar: ((bykey[key] || 0) / max * 100).toFixed(1) })));
+			exports.set('sourcesub', RANGES[range] + ' · ' + num(total) + ' @(visits)');
 
 			// The devices of the period
 			var dtotal = data.devices.reduce((n, item) => n + item.value, 0);
 			// Always the three kinds, also with 0
 			var bydevice = {};
 			data.devices.forEach(item => bydevice[item.name] = item.value);
-			exports.set('devices', ['desktop', 'mobile', 'tablet'].map(key => ({ name: DEVICES[key][0], icon: DEVICES[key][1], text: num(bydevice[key]), pct: pct(bydevice[key] || 0, dtotal) })));
+			exports.set('devices', ['mobile', 'desktop', 'tablet'].map(key => ({ name: DEVICES[key][0], icon: DEVICES[key][1], color: DEVICECOLORS[key], text: num(bydevice[key]), pct: pct(bydevice[key] || 0, dtotal) })));
 
 			// The numbers of the period, with the change against the period before
 			var change = function(now, then, goodup) {
 				if (!before || !then)
 					return { change: '', cls: '' };
 				var value = Math.round(100 * (now - then) / then);
-				return { change: (value > 0 ? '+' : '') + value + ' %', cls: !value ? '' : (value > 0) === (goodup !== false) ? 'up' : 'down' };
+				return { change: (value > 0 ? '▲ ' : value < 0 ? '▼ ' : '') + Math.abs(value) + ' %', cls: !value ? 'flat' : (value > 0) === (goodup !== false) ? 'up' : 'down', versus: '@(vs. previous) ' + RANGES[range] };
 			};
+			var perview = (views, visitors) => visitors ? views / visitors : 0;
 			exports.set('stats', [
 				Object.assign({ name: '@(Page views)', text: num(data.views) }, change(data.views, before && before.views)),
-				Object.assign({ name: '@(Visits)', text: num(data.visits) }, { change: '', cls: '' }),
+				// The period before has no visits (only page views, visitors and the load time)
+				{ name: '@(Visits)', text: num(data.visits), change: '', cls: '' },
 				Object.assign({ name: '@(Visitors)', text: num(data.visitors) }, change(data.visitors, before && before.visitors)),
-				Object.assign({ name: '@(Pages per visitor)', text: num(data.visitors ? data.views / data.visitors : 0, 1) }, { change: '', cls: '' }),
-				Object.assign({ name: '@(Load time)', text: data.ms ? num(data.ms) + ' ms' : '—' }, change(data.ms, before && before.ms, false))
+				Object.assign({ name: '@(Pages per visitor)', text: num(perview(data.views, data.visitors), 1) }, change(Math.round(perview(data.views, data.visitors) * 10), before && Math.round(perview(before.views, before.visitors) * 10))),
+				Object.assign({ name: '@(Load time)', text: !data.ms ? '—' : data.ms < 1000 ? num(data.ms) + ' ms' : num(data.ms / 1000, 2) + ' s' }, change(data.ms, before && before.ms, false))
 			]);
 
+			// The last point of the chart is not over yet: this hour, or today
+			exports.set('chartnote', range === '24h' ? '@(The last point is this hour so far.)' : range === '12m' ? '@(The last point ends with today, so far.)' : '@(The last point is today so far.)');
 			exports.set('chart', { labels: data.series.map(p => new Date(p[0])), series: [{ name: '@(Page views)', data: views }, { name: '@(Visitors)', data: visitors }] });
 			exports.set('pages', { columns: [{ id: 'path', name: '@(Page)', type: 'text' }, { id: 'title', name: '@(Title)', type: 'text', hidden: true }, { id: 'views', name: '@(Views)', type: 'number', bar: true }], rows: data.pages });
 			exports.set('referrers', data.referrers);
@@ -368,6 +500,18 @@
 			for (var code in data.countries || {})
 				code && (countries[code] = data.countries[code]);
 			exports.set('countries', countries);
+			// The same countries as a list, with their names in the language of the page
+			var regions = null;
+			try {
+				regions = new Intl.DisplayNames([language()], { type: 'region' });
+			} catch (e) {}
+			exports.set('countrylist', Object.keys(countries).map(function(code) {
+				var name = code;
+				try {
+					name = regions && regions.of(code.toUpperCase()) || code;
+				} catch (e) {}
+				return { name: name, value: countries[code] };
+			}));
 
 			// The heatmap in the time of this browser: 7 days (Sunday first, as Date.getDay()) of 24 hours
 			var week = [];

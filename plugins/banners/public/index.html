@@ -1,15 +1,54 @@
 <style>
-	.CLASS .listing2 { column-gap: 7px; }
-	.CLASS .listing2 figure { margin-bottom: 7px; }
-	.CLASS .listing2 figure:hover { filter:brightness(0.9); }
-	.CLASS .listing2 figure > section { height: 82px; }
-	.CLASS .controls { margin-left: 15px; border-left: 1px solid rgba(0,0,0,0.1); padding: 0 8px 0 15px; height: 100%; display: flex; align-items: center; }
-	.CLASS .listing2 .icon { display: flex; align-items: center; justify-content: center; flex-direction: column; border-right: 1px solid rgba(0,0,0,0.1); margin-right: 15px; padding: 0 15px 0 8px; text-align: center; float: left; height: 100%; font-size: 20px; }
-	.CLASS .listing2 .name { padding-right: 15px; margin-bottom: 3px; }
+	/* The same cards as the list of the sites (plugins/visitors/public/index.html) */
+	.CLASS .listing2 { column-gap: 12px; }
+	.CLASS .listing2 figure { margin-bottom: 12px; background: #FFF; border: 1px solid rgba(0,0,0,0.09); border-radius: 12px; transition: border-color 0.15s, box-shadow 0.15s; }
+	.CLASS .listing2 figure:hover { border-color: rgba(0,0,0,0.2); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+	.CLASS .listing2 figure > section { height: auto; padding: 14px 16px 11px; }
+	.CLASS .listing2 figure.disabled { background: #FBFBFB; }
+	.CLASS .card-head { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+	.CLASS .card-avatar { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+	.CLASS .card-title { min-width: 0; flex: 1; }
+	.CLASS .card-name { font-weight: bold; font-size: 14px; line-height: 18px; }
+	.CLASS .card-sub { color: #808080; font-size: 12px; line-height: 16px; }
+	.CLASS .card-state { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: bold; padding: 3px 9px; border-radius: 99px; flex: none; background: #F1F2F4; color: #6B7079; white-space: nowrap; }
+	.CLASS .card-state .dot { width: 7px; height: 7px; border-radius: 50%; background: #A3A8B0; }
+	.CLASS .card-state.active { background: #E7F6EC; color: #15803D; }
+	.CLASS .card-state.active .dot { background: #16A34A; }
+	.CLASS .card-state.paused { background: #FDF3DC; color: #8A5A00; }
+	.CLASS .card-menu { color: #A0A0A0; width: 26px; height: 26px; margin-right: -6px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex: none; }
+	.CLASS .card-menu:hover { background: rgba(0,0,0,0.06); color: #303030; }
+	.CLASS .card-body { height: 90px; margin: 14px 0 6px; display: flex; flex-direction: column; justify-content: flex-end; }
+	/* The two numbers one under the other, like the cards of the sites */
+	.CLASS .card-kpis { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+	.CLASS .card-kpis > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+	.CLASS .card-label { font-size: 12px; color: #808080; line-height: 20px; white-space: nowrap; }
+	.CLASS .card-value { font-size: 15px; font-weight: bold; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+	/* The views of the last 7 days: today is the last bar, in the colour of the banner */
+	/* The chart of the cards of the sites: the views of 7 days as a line, today dashed, the day under the mouse marked */
+	.CLASS .card-sparkwrap { position: relative; height: 40px; cursor: crosshair; }
+	.CLASS .card-spark { display: block; width: 100%; height: 40px; }
+	.CLASS .card-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,0.14); display: none; pointer-events: none; }
+	.CLASS .card-marker { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #FFF; border: 2px solid; box-sizing: border-box; display: none; pointer-events: none; }
+	.CLASS .card-sparkwrap.hover .card-guide, .CLASS .card-sparkwrap.hover .card-marker { display: block; }
+	.CLASS [data-tip] { cursor: default; }
+	/* The same tooltip as the list of the sites: one for the page, in <body> */
+	.wm-tip { position: fixed; z-index: 1000; pointer-events: none; background: #1E2228; color: #FFF; font-size: 12px; line-height: 16px; padding: 7px 10px; border-radius: 7px; box-shadow: 0 6px 20px rgba(0,0,0,0.18); max-width: 260px; opacity: 0; transform: translateY(3px); transition: opacity 0.12s, transform 0.12s; white-space: nowrap; }
+	.wm-tip.visible { opacity: 1; transform: translateY(0); }
+	.wm-tip.below { transform: translateY(-3px); }
+	.wm-tip.below.visible { transform: translateY(0); }
+	.wm-tip b { display: block; font-weight: bold; }
+	.wm-tip span { display: block; color: #B4BAC4; }
+	.wm-tip span:empty { display: none; }
+	.wm-tip:after { content: ''; position: absolute; left: var(--arrow, 50%); top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: #1E2228; }
+	.wm-tip.below:after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #1E2228; }
+	.CLASS .card-empty { height: 100%; box-sizing: border-box; border: 1px dashed rgba(0,0,0,0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #808080; padding: 0 10px; text-align: center; }
+	.CLASS .card-empty .link { color: var(--color); cursor: pointer; }
+	.CLASS .card-empty .link:hover { text-decoration: underline; }
+	.CLASS .card-foot { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: #808080; border-top: 1px solid rgba(0,0,0,0.07); padding-top: 9px; margin-top: 8px; }
+	.CLASS .card-foot > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.CLASS .card-foot > span:last-child { flex: none; }
+	.CLASS .card-foot i { margin-right: 4px; }
 	.CLASS .search { max-width: 250px; width: 100%; }
-
-	.CLASS .listing2 .badge { display: flex; justify-content: space-between; }
-
 	@media(max-width: 768px) {
 		.CLASS .search { max-width: 100%; }
 	}
@@ -50,19 +89,8 @@
 							<ui-bind path="?.items" config="template:figure" class="grid-4 grid-md-2 grid-sm-2 grid-xs-1 listing2">
 								<script type="text/html">
 									{{ foreach m in value }}
-										<figure class="exec{{ if m.isdisabled }} disabled{{ fi }}" data-exec="?/detail" data-id="{{ m.id }}" data-search="{{ m.name }}">
-											<section>
-												<div class="pull-right controls exec" data-exec="?/options" data-prevent="true">
-													<span><i class="ti ti-ellipsis-h"></i></span>
-												</div>
-												<div class="icon">
-													<i class="{{ m.icon }}"></i>
-													<div class="fs12 gray mt5" title="@(Banner size in px)">{{ m.size }}</div>
-												</div>
-												<div class="name hellip" title="{{ m.name }}">{{ m.name }}</div>
-												<div><span class="badge badge-medium {{ if m.campaigns === 0 }}badge-red{{ else }}badge-green{{ fi }}" style="margin-bottom:5px">@(Active campaigns:) <b>{{ m.campaigns | empty('0') }}</b></span></div>
-												<div><span class="badge badge-medium {{ if m.visitors === 0 }}badge-red{{ else }}badge-blue{{ fi }}">@(Today views:) <b>{{ m.visitors | empty('0') }}</b></span></div>
-											</section>
+										<figure class="exec{{ if m.isdisabled }} disabled{{ fi }}" data-exec="?/detail" data-id="{{ m.id }}" data-search="{{ m.name }} {{ m.note }}">
+											<section>{{ m.html | raw }}</section>
 										</figure>
 									{{ end }}
 								</script>
@@ -84,12 +112,174 @@
 
 		exports.reload = function() {
 			BREADCRUMB.add('@(Banners)', NAV.url);
+			bind();
 			exports.refresh();
+		};
+
+		exports.hide = function() {
+			tip.hide();
+		};
+
+		// One tooltip for the page, kept in <body> (the cards cut what goes out of them), like the list of the sites.
+		// data-tip is the heading, data-tipv the line under it, data-tipcut shows it only when the text is cut.
+		var tip = {};
+		tip.el = null;
+
+		tip.show = function(target, title, value, x) {
+			if (!tip.el) {
+				tip.el = document.createElement('div');
+				tip.el.className = 'wm-tip';
+				tip.el.innerHTML = '<b></b><span></span>';
+				document.body.appendChild(tip.el);
+			}
+			tip.el.firstChild.textContent = title;
+			tip.el.lastChild.textContent = value || '';
+			var rect = target.getBoundingClientRect();
+			var w = tip.el.offsetWidth;
+			var h = tip.el.offsetHeight;
+			var cx = x == null ? rect.left + rect.width / 2 : x;
+			var left = Math.max(8, Math.min(window.innerWidth - w - 8, cx - w / 2));
+			var below = rect.top - h - 10 < 8;
+			tip.el.style.left = left + 'px';
+			tip.el.style.top = (below ? rect.bottom + 10 : rect.top - h - 10) + 'px';
+			tip.el.style.setProperty('--arrow', Math.max(10, Math.min(w - 10, cx - left)) + 'px');
+			tip.el.classList.toggle('below', below);
+			tip.el.classList.add('visible');
+		};
+
+		tip.hide = function() {
+			tip.el && tip.el.classList.remove('visible');
+		};
+
+		var bind = function() {
+			if (bind.done)
+				return;
+			bind.done = true;
+			var root = exports.element[0];
+			root.addEventListener('mouseover', function(e) {
+				var el = e.target.closest('[data-tip]');
+				if (!el || !root.contains(el) || el.contains(e.relatedTarget))
+					return;
+				if (el.getAttribute('data-tipcut') && el.scrollWidth <= el.clientWidth)
+					return;
+				tip.show(el, el.getAttribute('data-tip'), el.getAttribute('data-tipv'));
+			});
+			root.addEventListener('mouseout', function(e) {
+				var el = e.target.closest('[data-tip]');
+				if (el && !el.contains(e.relatedTarget))
+					tip.hide();
+			});
+
+			// The chart: the day under the mouse, with a guide and a point on the line
+			root.addEventListener('mousemove', function(e) {
+				var wrap = e.target.closest('.card-sparkwrap');
+				if (!wrap)
+					return;
+				var days = wrap.$days || (wrap.$days = JSON.parse(wrap.getAttribute('data-days')));
+				var rect = wrap.getBoundingClientRect();
+				var index = Math.max(0, Math.min(days.length - 1, Math.round((e.clientX - rect.left) / rect.width * (days.length - 1))));
+				var day = days[index];
+				var x = day[2] / 280 * rect.width;
+				wrap.classList.add('hover');
+				wrap.firstChild.style.left = x + 'px';
+				wrap.children[1].style.left = x + 'px';
+				wrap.children[1].style.top = day[3] + 'px';
+				var name = index === days.length - 1 ? '@(Today so far)' : new Date(day[0]).toLocaleDateString(language(), { weekday: 'long', day: 'numeric', month: 'numeric' });
+				tip.show(wrap, name, num(day[1]) + ' ' + (day[1] === 1 ? '@(view of the banner)' : '@(views of the banner)'), rect.left + x);
+			});
+
+			root.addEventListener('mouseleave', function(e) {
+				var wrap = e.target.closest && e.target.closest('.card-sparkwrap');
+				if (wrap) {
+					wrap.classList.remove('hover');
+					tip.hide();
+				}
+			}, true);
+		};
+
+		// The views of 7 days as a line with its area, like the cards of the sites: today (the last point) is dashed
+		var spark = function(values, color) {
+			var w = 280, h = 40, pad = 4;
+			var max = Math.max.apply(null, values) || 1;
+			var pts = values.map((v, i) => [Math.round(i * w / (values.length - 1) * 10) / 10, Math.round((h - pad - (v / max) * (h - pad * 2)) * 10) / 10]);
+			var line = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+			var last = pts[pts.length - 1];
+			var prev = pts[pts.length - 2];
+			var solid = pts.slice(0, -1).map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+			var today = 'M' + prev[0] + ' ' + prev[1] + ' L' + last[0] + ' ' + last[1];
+			// For the tooltip of a day: the day, its views, x in the units of the viewBox, y in px (the same height)
+			var data = values.map((v, i) => [Date.now() - (values.length - 1 - i) * 86400000, v, pts[i][0], pts[i][1]]);
+			return '<div class="card-sparkwrap" role="img" aria-label="@(Views in the last 7 days)" data-days="' + encode(JSON.stringify(data)) + '"><span class="card-guide"></span><span class="card-marker" style="border-color:' + color + '"></span><svg class="card-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none"><path d="' + line + ' L' + w + ' ' + h + ' L0 ' + h + 'Z" fill="' + color + '" fill-opacity="0.12"/><path d="' + solid + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="' + today + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><circle cx="' + (last[0] - 2.5) + '" cy="' + last[1] + '" r="2.5" fill="' + color + '"/></svg></div>';
+		};
+
+		// Only a banner for one kind of device says it (all devices is the usual case)
+		var DEVICES = { all: '@(All devices)', desktop: '@(Desktop)', mobile: '@(Phones)', tablet: '@(Tablets)' };
+		var language = () => document.documentElement.lang || 'en';
+		var num = value => new Intl.NumberFormat(language()).format(value || 0);
+		var encode = value => Thelpers.encode(value == null ? '' : value + '');
+		// The colour of the banner (#RRGGBB), or the colour of the app
+		var colorof = m => (/^#[0-9a-f]{6}$/i).test(m.color || '') ? m.color : '#4285F4';
+
+		// The views of the last 7 days: the 6 days before from "stats" (index 0 is Sunday, written at midnight), and today
+		// from "visitors" (stats of today's weekday still holds the same day of the last week)
+		var week = function(m) {
+			var today = new Date().getDay();
+			var list = [];
+			for (var i = 6; i > 0; i--)
+				list.push(+((m.stats || [])[(today - i + 7) % 7]) || 0);
+			list.push(+m.visitors || 0);
+			return list;
+		};
+
+		// The inside of a card, like the cards of the sites
+		var card = function(m) {
+			var color = colorof(m);
+			var days = week(m);
+			var total = days.reduce((a, b) => a + b, 0);
+			var sub = [m.size ? m.size.replace('x', ' × ') : '', m.device && m.device !== 'all' ? DEVICES[m.device] || '' : ''].filter(Boolean).join(' · ');
+			var builder = [];
+			builder.push('<div class="card-head">');
+			builder.push(m.isdisabled ? '<div class="card-avatar" style="background:#F1F2F4;color:#9AA0A8">' : '<div class="card-avatar" style="background:' + color + '1A;color:' + color + '">');
+			builder.push('<i class="' + encode(m.icon || 'ti ti-image') + '"></i></div>');
+			builder.push('<div class="card-title"><div class="card-name hellip" data-tip="' + encode(m.name) + '" data-tipcut="1"' + (m.isdisabled ? ' style="color:#909090"' : '') + '>' + encode(m.name) + '</div><div class="card-sub hellip" data-tip="@(Size of the banner)" data-tipv="' + encode([m.size ? m.size.replace('x', ' × ') + ' px' : '', DEVICES[m.device] || DEVICES.all].filter(Boolean).join(' · ')) + '">' + encode(sub) + '</div></div>');
+			if (m.isdisabled)
+				builder.push('<span class="card-state paused" data-tip="@(Disabled)" data-tipv="@(The banner is not shown on the websites)"><i class="ti ti-pause"></i>@(Disabled)</span>');
+			else if (m.campaigns)
+				builder.push('<span class="card-state active" data-tip="@(Running campaigns)" data-tipv="' + num(m.campaigns) + ' ' + (m.campaigns === 1 ? '@(campaign takes turns in this banner)' : '@(campaigns take turns in this banner)') + '"><span class="dot"></span>' + num(m.campaigns) + ' @(live)</span>');
+			else
+				builder.push('<span class="card-state" data-tip="@(Idle)" data-tipv="@(No campaign is running: the banner shows nothing)"><span class="dot"></span>@(Idle)</span>');
+			builder.push('<span class="card-menu exec" data-exec="?/options" data-prevent="true"><i class="ti ti-ellipsis-h"></i></span>');
+			builder.push('</div>');
+			builder.push('<div class="card-body">');
+			if (total || m.visitors) {
+				builder.push('<div class="card-kpis">');
+				builder.push('<div><div class="card-label" data-tip="@(Views today)" data-tipv="@(How many times the banner was shown today)">@(Views today)</div><div class="card-value">' + num(m.visitors) + '</div></div>');
+				builder.push('<div><div class="card-label" data-tip="@(Views in 7 days)" data-tipv="@(The 6 days before and today, as in the chart)">@(Views in 7 days)</div><div class="card-value">' + num(total) + '</div></div>');
+				builder.push('</div>');
+				builder.push(spark(days, m.isdisabled ? '#A3A8B0' : color));
+			} else
+				builder.push('<div class="card-empty"><i class="ti ti-code"></i>@(No views yet) · <span class="link exec" data-exec="?/copycode" data-prevent="true">@(Copy the code)</span></div>');
+			builder.push('</div>');
+			builder.push('<div class="card-foot">');
+			builder.push(m.note ? '<span data-tip="@(Note)" data-tipv="' + encode(m.note) + '"><i class="ti ti-pencil"></i>' + encode(m.note) + '</span>' : '<span></span>');
+			builder.push(m.dtcreated ? '<span data-tip="@(Created)" data-tipv="' + new Date(m.dtcreated).format('d. M. yyyy, HH:mm') + '"><i class="ti ti-calendar"></i>' + new Date(m.dtcreated).format('d. M. yyyy') + '</span>' : '<span></span>');
+			builder.push('</div>');
+			return builder.join('');
 		};
 
 		exports.refresh = function(el) {
 			el && el.find('i').aclass('ti-spin').rclass('ti-spin', 1000);
-			exports.tapi('Banners|browse ERROR', 'items');
+			exports.tapi('Banners|browse ERROR', function(response) {
+				response.forEach(m => m.html = card(m));
+				exports.set('items', response);
+			});
+		};
+
+		// The code of a banner for the websites (with the script /x.min.js of this app)
+		exports.copycode = function(el) {
+			var id = el.closest('figure').attrd('id');
+			var code = '<div class="x" data-id="' + id + '"></div>';
+			navigator.clipboard.writeText(code).then(() => EXEC('-notify/success', '@(The code has been copied. Place it where the banner should be, and the script of WebMetrics at the bottom of the page.)'));
 		};
 
 		exports.create = function() {

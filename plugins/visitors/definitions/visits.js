@@ -19,8 +19,8 @@
 //   ON('visits_read', function(ctx))      the visits read: ctx = { site, range, options, sum, before, docs, from, to,
 //                                         output }; a plugin adds its part to ctx.output
 //
-// Shared with the rest of the plugin (index.js): FUNC.visit, FUNC.visitsread, FUNC.visitsyear, FUNC.visitstoday and
-// FUNC.visitslive. Everything else is local to this file.
+// Shared with the rest of the plugin (index.js): FUNC.visit, FUNC.visitsread, FUNC.visitsyear, FUNC.visitstoday,
+// FUNC.visitslive and FUNC.visitssummary. Everything else is local to this file.
 
 var Crypto = Total.Crypto;
 
@@ -450,3 +450,51 @@ FUNC.visitslive = function(site) {
 	return state.live[site] || [];
 };
 
+
+// The card of a site in the list: the last 7 days (UTC, today included) by day, today against yesterday at the same
+// time, the source that brought the most visits in the 7 days and the time of the last page view. Read from the
+// documents (with what is not written yet), so today survives a restart, unlike state.today.
+FUNC.visitssummary = async function(site) {
+	var now = Date.now();
+	var today = Math.floor(now / DAY) * DAY;
+	var from = today - 6 * DAY;
+	var docs = await documents(site, from, today + DAY);
+	// Yesterday until the same hour as now (whole hours, the documents are by hour)
+	var until = today - DAY + (Math.floor(now / HOUR) * HOUR - today) + HOUR;
+	var days = [];
+	for (var i = 0; i < 7; i++)
+		days.push([from + i * DAY, 0, 0]);
+	var output = { days: days, views: 0, visitors: 0, yviews: 0, yvisitors: 0, source: null, last: 0 };
+	var sources = {};
+	var total = 0;
+	for (var doc of docs) {
+		var day = days[Math.floor((doc.hour - from) / DAY)];
+		if (!day)
+			continue;
+		day[1] += doc.views || 0;
+		day[2] += doc.visitors || 0;
+		if (doc.hour >= today) {
+			output.views += doc.views || 0;
+			output.visitors += doc.visitors || 0;
+		} else if (doc.hour >= today - DAY && doc.hour < until) {
+			output.yviews += doc.views || 0;
+			output.yvisitors += doc.visitors || 0;
+		}
+		for (var key in doc.sources || {}) {
+			sources[key] = (sources[key] || 0) + doc.sources[key];
+			total += doc.sources[key];
+		}
+		if (doc.views && doc.hour > output.last)
+			output.last = doc.hour;
+	}
+	var best = top(sources, 1)[0];
+	if (best)
+		output.source = { name: best.name, pct: Math.round(100 * best.value / total) };
+	// The live list knows the exact time; otherwise the hour of the last page view (approximate)
+	var live = state.live[site];
+	if (live && live.length)
+		output.last = live[0].time;
+	else if (output.last)
+		output.lasthour = true;
+	return output;
+};

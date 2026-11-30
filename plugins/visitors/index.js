@@ -88,16 +88,16 @@ function online(site) {
 
 NEWACTION('Sites|browse', {
 	name: 'List of sites',
-	summary: 'Lists every website whose visits WebMetrics counts, with its id, name, domains, the page views and visitors of today and "online" (the visitors of the last 5 minutes).',
+	summary: 'Lists every website whose visits WebMetrics counts, with its id, name, domains, the page views and visitors of today, the same of yesterday until the same hour (yviews, yvisitors), "online" (the visitors of the last 5 minutes), the last 7 days by day (days: [day ms, views, visitors]), the source with the most visits in 7 days (source: { name, pct }) and the time of the last page view (last, ms).',
 	route: true,
 	mcp: true,
 	permissions: 'sites',
-	action: function($) {
+	action: async function($) {
 		var arr = [];
 		for (var id in MAIN.db.sites) {
 			var site = MAIN.db.sites[id];
-			var today = FUNC.visitstoday(id);
-			arr.push({ id: site.id, name: site.name, domains: site.domains, isdisabled: !!site.isdisabled, dtcreated: site.dtcreated, views: today.views, visitors: today.visitors, online: online(id) });
+			var sum = await FUNC.visitssummary(id);
+			arr.push({ id: site.id, name: site.name, domains: site.domains, isdisabled: !!site.isdisabled, dtcreated: site.dtcreated, views: sum.views, visitors: sum.visitors, yviews: sum.yviews, yvisitors: sum.yvisitors, days: sum.days, source: sum.source, last: sum.last, lasthour: !!sum.lasthour, online: online(id) });
 		}
 		arr.quicksort('name');
 		$.callback(arr);
