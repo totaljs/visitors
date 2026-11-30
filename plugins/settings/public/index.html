@@ -1,54 +1,101 @@
-<ui-plugin>
+<style>
+	/* The cards of the other pages (the list of the sites, the detail of a banner) */
+	.CLASS .vbody { max-width: 760px; margin: 0 auto; }
+	.CLASS .card { padding: 18px 20px; border: 1px solid #E5E5E5; border-radius: var(--radius); background: #FFF; margin-bottom: 12px; }
+	.CLASS .card h3 { margin: 0 0 4px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+	.CLASS .card h3 i { color: #666; }
+	.CLASS .card .lead { margin: 0 0 16px; font-size: 12px; color: #808080; line-height: 18px; }
+	.CLASS .headline { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+	.CLASS .headline .lead { margin: 0; }
+	.CLASS .field-label { font-size: 12px; color: #505050; margin: 14px 0 5px; }
+	.CLASS .address { display: flex; align-items: center; gap: 8px; font-family: Menlo, Consolas, monospace; font-size: 12px; color: #303030; background: #F5F6F8; border: 1px solid #ECEEF1; border-radius: 6px; padding: 8px 10px; }
+	.CLASS .address i { color: #909090; }
+	.CLASS .help2 { font-size: 11px; color: #909090; margin-top: 5px; }
+	/* The switch of the detail of a banner */
+	.CLASS .switch { position: relative; width: 36px; height: 20px; border-radius: 10px; border: 0; background: #D7DAE0; cursor: pointer; flex: none; padding: 0; transition: background 0.2s; }
+	.CLASS .switch:after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #FFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: transform 0.2s; }
+	.CLASS .switch.on { background: #16A34A; }
+	.CLASS .switch.on:after { transform: translateX(16px); }
+	.CLASS .switch:focus-visible { outline: 2px solid var(--color); outline-offset: 2px; }
+	/* In the page (the component "validate" counts only visible components) but not seen */
+	.CLASS .offscreen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+	.CLASS .oplink { margin-top: 16px; padding-top: 16px; border-top: 1px solid #F0F0F0; }
+	.CLASS .oplink .address a { color: #303030; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.CLASS .actions { display: flex; gap: 16px; margin-top: 8px; font-size: 12px; }
+	.CLASS .actions span { color: var(--color); cursor: pointer; }
+	.CLASS .actions span:hover { text-decoration: underline; }
+	.CLASS .actions i { margin-right: 4px; }
+	/* Saving: the main button of the page, as wide as the cards */
+	.CLASS .savebar { margin: 4px 0 24px; }
+	.CLASS .savebar .ui-validate { display: block; }
+	.CLASS .savebar button { width: 100%; border: 0; border-radius: var(--radius); background: var(--color); color: #FFF; font-weight: bold; font-size: 13px; padding: 11px 18px; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 6px; transition: opacity 0.2s; }
+	.CLASS .savebar button:hover { opacity: 0.88; }
+	.CLASS .savebar button[disabled] { background: #D7DAE0; color: #FFF; cursor: default; opacity: 1; }
+</style>
+
+<ui-plugin config="aclass:1">
 	<ui-component name="viewbox" path="*page" config="parent:window;margin:[margin];scrollbarshadow:1">
-		<br />
-		<div style="margin:0 auto;max-width:720px;text-align:left;padding:var(--gap)">
-			<div class="panel">
-				<label><i class="ti ti-cog"></i>@(Configuration)</label>
-				<div style="padding:var(--gap)" class="bg-smoke">
-					<div class="m">
-						<ui-component name="input" path="?.name" config="required:1">@(App name)</ui-component>
+		<div class="padding vbody">
+
+			<!-- The name and the address of the app -->
+			<div class="card">
+				<h3><i class="ti ti-cog"></i>@(General)</h3>
+				<p class="lead">@(The name of the app and the address that the websites use.)</p>
+				<ui-component name="input" path="?.name" config="required:1">@(App name)</ui-component>
+				<div class="field-label">@(Address of this app)</div>
+				<ui-bind path="?.origin" config="template" class="block">
+					<script type="text/html"><div class="address"><i class="ti ti-globe"></i><span>{{ value }}</span></div></script>
+				</ui-bind>
+				<div class="help2">@(Saved with the settings: the script for websites (/x.min.js) sends the visits and asks for the banners here.)</div>
+			</div>
+
+			<!-- The Total.js OpenPlatform -->
+			<div class="card">
+				<div class="headline">
+					<div>
+						<h3><i class="ti ti-sitemap"></i>@(OpenPlatform)</h3>
+						<p class="lead">@(Sign in and manage the users of this app in the Total.js OpenPlatform.)</p>
 					</div>
-				</div>
-				<div style="padding:var(--gap)">
-					<div class="m">
-						<ui-component name="input" path="?.op" config="type:checkbox">@(Enable OpenPlatform integration)</ui-component>
-					</div>
-					<ui-bind path="?.op" config="show" class="block">
-						<div class="padding radius bg-highlight">
-							<p>@(This application is designed to work with the Total.js OpenPlatform. Copy the link below and register it on the OpenPlatform.)</p>
-							<ui-bind path="?" config="track:op;template" class="block fs12 radius bg-white padding">
-								<script type="text/html">
-									<div class="b">@(Link for the OpenPlatform:)</div>
-									<a href="/openplatform.json?reqtoken={{ value.op_reqtoken }}&restoken={{ value.op_restoken }}" target="_blank" class="block hellip monospace mt5 b"><i class="ti ti-globe mr5"></i><span></span>{{ value.origin }}/openplatform.json?reqtoken={{ value.op_reqtoken }}&restoken={{ value.op_restoken }}</a>
-									<div class="help" style="margin-top:2px"><span class="exec link gray" data-exec="?/opcopy"><i class="ti ti-copy mr5"></i>@(Copy link)</span></div>
-								</script>
-							</ui-bind>
-							<div class="help right"><span class="exec link gray" data-exec="?/optoken"><i class="ti ti-key mr5"></i>@(Re-generate tokens)</span></div>
-						</div>
+					<!-- The checkbox of the form, not seen: it tells the button "Save settings" that the switch changed -->
+					<ui-component name="input" path="?.op" config="type:checkbox" class="offscreen"></ui-component>
+					<ui-bind path="?.op" config="template" class="block">
+						<script type="text/html"><button class="switch exec{{ if value }} on{{ fi }}" data-exec="?/optoggle" role="switch" aria-checked="{{ if value }}true{{ else }}false{{ fi }}" aria-label="@(Enable OpenPlatform integration)"></button></script>
 					</ui-bind>
 				</div>
-
-				<ui-bind path="?.items" config="show:value&&value.length" class="block hidden">
-					<hr class="nmt nmb" />
-					<div style="padding:var(--gap)">
-						<ui-component name="configuration" path="?.data" config="style:1;$assign:?|configuration"></ui-component>
+				<ui-bind path="?.op" config="show" class="block hidden">
+					<div class="oplink">
+						<div class="field-label" style="margin-top:0">@(Link for the OpenPlatform)</div>
+						<ui-bind path="?" config="track:op;template" class="block">
+							<script type="text/html">
+								<div class="address"><i class="ti ti-link"></i><a href="/openplatform.json?reqtoken={{ value.op_reqtoken }}&restoken={{ value.op_restoken }}" target="_blank">{{ value.origin }}/openplatform.json?reqtoken={{ value.op_reqtoken }}&restoken={{ value.op_restoken }}</a></div>
+							</script>
+						</ui-bind>
+						<div class="help2">@(Copy the link and register it on the OpenPlatform.)</div>
+						<div class="actions">
+							<span class="exec" data-exec="?/opcopy"><i class="ti ti-copy"></i>@(Copy link)</span>
+							<span class="exec" data-exec="?/optoken"><i class="ti ti-key"></i>@(Re-generate tokens)</span>
+						</div>
 					</div>
 				</ui-bind>
-
-				<hr class="nmt nmb" />
-
-				<div class="padding">
-					<ui-component name="validate" path="?">
-						<button name="submit" class="button exec" data-exec="?/submit" disabled><i class="ti ti-check-circle"></i>@(SUBMIT)</button>
-					</ui-component>
-				</div>
 			</div>
+
+			<!-- The settings of the plugins (when they have some) -->
+			<ui-bind path="?.items" config="show:value&&value.length" class="block hidden">
+				<div class="card">
+					<h3><i class="ti ti-list"></i>@(Plugins)</h3>
+					<p class="lead">@(The settings of the parts of the app.)</p>
+					<ui-component name="configuration" path="?.data" config="style:1;$assign:?|configuration"></ui-component>
+				</div>
+			</ui-bind>
+
+			<div class="savebar">
+				<ui-component name="validate" path="?">
+					<button name="submit" class="exec" data-exec="?/submit" disabled><i class="ti ti-check-circle"></i>@(Save settings)</button>
+				</ui-component>
+			</div>
+
 		</div>
-		<br />
-		<br />
-
 	</ui-component>
-
 </ui-plugin>
 
 <script>
@@ -93,8 +140,13 @@
 		};
 
 		exports.opcopy = function(el) {
-			let url = el.closest('ui-bind').find('a').text();
+			let url = el.closest('.oplink').find('a').text();
 			EXEC('-clipboard/copy @copied', url);
+		};
+
+		// The switch of the OpenPlatform: a change of the form, saved with the button
+		exports.optoggle = function() {
+			exports.set('op @change', !exports.model.op);
 		};
 
 		exports.submit = function() {

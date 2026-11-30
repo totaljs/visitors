@@ -1,16 +1,54 @@
 <style>
-	.CLASS .listing2 { column-gap: 7px; }
-	.CLASS .listing2 figure { margin-bottom: 7px; }
-	.CLASS .listing2 figure:hover { filter: brightness(0.95); }
-	.CLASS .listing2 figure > section { height: 82px; }
-	.CLASS .controls { margin-left: 15px; border-left: 1px solid rgba(0,0,0,0.1); padding: 0 8px 0 15px; height: 100%; display: flex; align-items: center; }
-	.CLASS .listing2 .icon { display: flex; align-items: center; justify-content: center; border-right: 1px solid rgba(0,0,0,0.1); margin-right: 15px; padding: 0 15px 0 8px; float: left; height: 100%; font-size: 20px; color: var(--color); }
-	.CLASS .listing2 .name { padding-right: 15px; margin-bottom: 2px; font-weight: bold; }
-	.CLASS .listing2 .domains { color: gray; font-size: 12px; margin-bottom: 6px; }
-	/* Nobody online is gray, somebody is green (the badge is blue otherwise) */
-	.CLASS .listing2 .online { margin-left: 8px; background-color: #8A8F98; }
-	.CLASS .listing2 .online.active { background-color: #15803D; }
-	.CLASS .listing2 .online i { margin-right: 4px; font-size: 8px; vertical-align: 1px; }
+	.CLASS .listing2 { column-gap: 12px; }
+	.CLASS .listing2 figure { margin-bottom: 12px; background: #FFF; border: 1px solid rgba(0,0,0,0.09); border-radius: 12px; transition: border-color 0.15s, box-shadow 0.15s; }
+	.CLASS .listing2 figure:hover { border-color: rgba(0,0,0,0.2); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+	.CLASS .listing2 figure > section { height: auto; padding: 14px 16px 11px; }
+	.CLASS .listing2 figure.disabled { background: #FBFBFB; }
+	.CLASS .card-head { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+	.CLASS .card-avatar { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; flex: none; letter-spacing: 0.3px; }
+	.CLASS .card-title { min-width: 0; flex: 1; }
+	.CLASS .card-name { font-weight: bold; font-size: 14px; line-height: 18px; }
+	.CLASS .card-domains { color: #808080; font-size: 12px; line-height: 16px; }
+	.CLASS .card-state { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: bold; padding: 3px 9px; border-radius: 99px; flex: none; background: #F1F2F4; color: #6B7079; white-space: nowrap; }
+	.CLASS .card-state .dot { width: 7px; height: 7px; border-radius: 50%; background: #A3A8B0; }
+	.CLASS .card-state.active { background: #E7F6EC; color: #15803D; }
+	.CLASS .card-state.active .dot { background: #16A34A; animation: cardpulse 2s infinite; }
+	.CLASS .card-state.paused { background: #FDF3DC; color: #8A5A00; }
+	@keyframes cardpulse { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.45); } 70% { box-shadow: 0 0 0 6px rgba(22,163,74,0); } 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); } }
+	.CLASS .card-menu { color: #A0A0A0; width: 26px; height: 26px; margin-right: -6px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex: none; }
+	.CLASS .card-menu:hover { background: rgba(0,0,0,0.06); color: #303030; }
+	.CLASS .card-body { height: 90px; margin: 14px 0 6px; display: flex; flex-direction: column; justify-content: flex-end; }
+	/* The two numbers one under the other: the name on the left, the value (and its change) on the right */
+	.CLASS .card-kpis { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+	.CLASS .card-kpis > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+	.CLASS .card-label { font-size: 12px; color: #808080; line-height: 20px; white-space: nowrap; }
+	.CLASS .card-value { font-size: 15px; font-weight: bold; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+	.CLASS .card-delta { font-size: 11px; font-weight: bold; margin-left: 6px; vertical-align: 1px; }
+	.CLASS .card-delta.up { color: #15803D; }
+	.CLASS .card-delta.down { color: #DC2626; }
+	.CLASS .card-delta.flat { color: #A0A0A0; }
+	.CLASS .card-sparkwrap { position: relative; height: 40px; cursor: crosshair; }
+	.CLASS .card-spark { display: block; width: 100%; height: 40px; }
+	.CLASS .card-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,0.14); display: none; pointer-events: none; }
+	.CLASS .card-marker { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #FFF; border: 2px solid; box-sizing: border-box; display: none; pointer-events: none; }
+	.CLASS .card-sparkwrap.hover .card-guide, .CLASS .card-sparkwrap.hover .card-marker { display: block; }
+	.CLASS [data-tip] { cursor: default; }
+	.wm-tip { position: fixed; z-index: 1000; pointer-events: none; background: #1E2228; color: #FFF; font-size: 12px; line-height: 16px; padding: 7px 10px; border-radius: 7px; box-shadow: 0 6px 20px rgba(0,0,0,0.18); max-width: 260px; opacity: 0; transform: translateY(3px); transition: opacity 0.12s, transform 0.12s; white-space: nowrap; }
+	.wm-tip.visible { opacity: 1; transform: translateY(0); }
+	.wm-tip.below { transform: translateY(-3px); }
+	.wm-tip.below.visible { transform: translateY(0); }
+	.wm-tip b { display: block; font-weight: bold; }
+	.wm-tip span { display: block; color: #B4BAC4; }
+	.wm-tip span:empty { display: none; }
+	.wm-tip:after { content: ''; position: absolute; left: var(--arrow, 50%); top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: #1E2228; }
+	.wm-tip.below:after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #1E2228; }
+	.CLASS .card-empty { height: 100%; box-sizing: border-box; border: 1px dashed rgba(0,0,0,0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #808080; }
+	.CLASS .card-empty .link { color: var(--color); cursor: pointer; }
+	.CLASS .card-empty .link:hover { text-decoration: underline; }
+	.CLASS .card-foot { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: #808080; border-top: 1px solid rgba(0,0,0,0.07); padding-top: 9px; margin-top: 8px; }
+	.CLASS .card-foot > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.CLASS .card-foot i { margin-right: 4px; }
+	.CLASS .card-foot b { color: #505050; }
 	.CLASS .search { max-width: 250px; width: 100%; }
 	@media(max-width: 768px) {
 		.CLASS .search { max-width: 100%; }
@@ -52,16 +90,7 @@
 								<script type="text/html">
 									{{ foreach m in value }}
 										<figure class="exec{{ if m.isdisabled }} disabled{{ fi }}" data-exec="?/detail" data-id="{{ m.id }}" data-search="{{ m.name }} {{ m.domains.join(' ') }}">
-											<section>
-												<div class="pull-right controls exec" data-exec="?/options" data-prevent="true">
-													<span><i class="ti ti-ellipsis-h"></i></span>
-												</div>
-												<div class="icon"><i class="ti ti-globe"></i></div>
-												<div class="pull-right"><span class="badge badge-medium online{{ if m.online }} active{{ fi }}" title="@(Visitors in the last 5 minutes)"><i class="ti ti-circle-alt"></i><b>{{ m.online }}</b> @(online)</span></div>
-												<div class="name hellip" title="{{ m.name }}">{{ m.name }}</div>
-												<div class="domains hellip">{{ m.domains.join(', ') }}</div>
-												<div><span class="badge badge-medium badge-blue">@(Today:) <b class="todayvisitors">{{ m.visitors }}</b> @(visitors) · <b class="todayviews">{{ m.views }}</b> @(page views)</span></div>
-											</section>
+											<section>{{ m.html | raw }}</section>
 										</figure>
 									{{ end }}
 								</script>
@@ -83,6 +112,7 @@
 
 		exports.reload = function() {
 			BREADCRUMB.add('@(Visitors)', NAV.url);
+			bind();
 			exports.refresh();
 			// The visitors online every 10 seconds while the page is open
 			clearInterval(timer);
@@ -92,9 +122,180 @@
 		exports.hide = function() {
 			clearInterval(timer);
 			timer = null;
+			tip.hide();
 		};
 
-		// Reads the numbers again and writes them into the list as it is: drawing the list again would cancel the search
+		// One tooltip for the page, kept in <body>: the cards cut what goes out of them. data-tip is the heading,
+		// data-tipv the line under it, data-tipcut shows it only when the text is cut (the name and the domains).
+		var tip = {};
+		tip.el = null;
+
+		tip.show = function(target, title, value, x) {
+			if (!tip.el) {
+				tip.el = document.createElement('div');
+				tip.el.className = 'wm-tip';
+				tip.el.innerHTML = '<b></b><span></span>';
+				document.body.appendChild(tip.el);
+			}
+			tip.el.firstChild.textContent = title;
+			tip.el.lastChild.textContent = value || '';
+			var rect = target.getBoundingClientRect();
+			var w = tip.el.offsetWidth;
+			var h = tip.el.offsetHeight;
+			var cx = x == null ? rect.left + rect.width / 2 : x;
+			var left = Math.max(8, Math.min(window.innerWidth - w - 8, cx - w / 2));
+			var below = rect.top - h - 10 < 8;
+			tip.el.style.left = left + 'px';
+			tip.el.style.top = (below ? rect.bottom + 10 : rect.top - h - 10) + 'px';
+			tip.el.style.setProperty('--arrow', Math.max(10, Math.min(w - 10, cx - left)) + 'px');
+			tip.el.classList.toggle('below', below);
+			tip.el.classList.add('visible');
+		};
+
+		tip.hide = function() {
+			tip.el && tip.el.classList.remove('visible');
+		};
+
+		var bind = function() {
+			if (bind.done)
+				return;
+			bind.done = true;
+			var root = exports.element[0];
+
+			root.addEventListener('mouseover', function(e) {
+				var el = e.target.closest('[data-tip]');
+				if (!el || !root.contains(el) || el.contains(e.relatedTarget))
+					return;
+				if (el.getAttribute('data-tipcut') && el.scrollWidth <= el.clientWidth)
+					return;
+				tip.show(el, el.getAttribute('data-tip'), el.getAttribute('data-tipv'));
+			});
+
+			root.addEventListener('mouseout', function(e) {
+				var el = e.target.closest('[data-tip]');
+				if (el && !el.contains(e.relatedTarget))
+					tip.hide();
+			});
+
+			// The chart: the day under the mouse, with a guide and a point on the line
+			root.addEventListener('mousemove', function(e) {
+				var wrap = e.target.closest('.card-sparkwrap');
+				if (!wrap)
+					return;
+				var days = wrap.$days || (wrap.$days = JSON.parse(wrap.getAttribute('data-days')));
+				var rect = wrap.getBoundingClientRect();
+				var index = Math.max(0, Math.min(days.length - 1, Math.round((e.clientX - rect.left) / rect.width * (days.length - 1))));
+				var day = days[index];
+				var x = day[3] / 280 * rect.width;
+				wrap.classList.add('hover');
+				wrap.firstChild.style.left = x + 'px';
+				wrap.children[1].style.left = x + 'px';
+				wrap.children[1].style.top = day[4] + 'px';
+				var istoday = index === days.length - 1;
+				var date = new Date(day[0]);
+				var name = istoday ? '@(Today so far)' : date.toLocaleDateString(language(), { weekday: 'long', day: 'numeric', month: 'numeric' });
+				tip.show(wrap, name, num(day[1]) + ' @(visitors) · ' + num(day[2]) + ' @(page views)', rect.left + x);
+			});
+
+			root.addEventListener('mouseleave', function(e) {
+				var wrap = e.target.closest && e.target.closest('.card-sparkwrap');
+				if (wrap) {
+					wrap.classList.remove('hover');
+					tip.hide();
+				}
+			}, true);
+		};
+
+		// Each site has its colour from its place in the list (sorted by name), so two cards next to each other never share one: background, text and the line of the chart
+		var COLORS = [['#E6F1FB', '#0C447C', '#378ADD'], ['#EEEDFE', '#3C3489', '#7F77DD'], ['#E1F5EE', '#085041', '#1D9E75'], ['#FAECE7', '#712B13', '#D85A30'], ['#FBEAF0', '#72243E', '#D4537E'], ['#FAEEDA', '#633806', '#BA7517']];
+		// The same names and icons of the sources as in the page of a site
+		var SOURCES = { social: ['@(Social networks)', 'ti ti-users'], ads: ['@(Adverts)', 'ti ti-bullhorn'], search: ['@(Search engines)', 'ti ti-search'], ai: ['@(AI apps)', 'ti ti-rocket'], web: ['@(Other websites)', 'ti ti-globe'], direct: ['@(Direct)', 'ti ti-pointer'] };
+
+		var language = () => document.documentElement.lang || 'en';
+		var num = value => new Intl.NumberFormat(language()).format(value || 0);
+
+		var initials = function(name) {
+			var words = (name || '?').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+			return ((words[0] || '?').charAt(0) + (words.length > 1 ? words[1].charAt(0) : (words[0] || '').charAt(1))).toUpperCase();
+		};
+
+		// Today against yesterday at the same hour
+		var delta = function(now, before) {
+			if (!before)
+				return now ? '<span class="card-delta up" data-tip="@(Yesterday at this time)" data-tipv="0">@(new)</span>' : '<span class="card-delta flat" data-tip="@(Yesterday at this time)" data-tipv="0">—</span>';
+			var p = Math.round(100 * (now - before) / before);
+			var title = ' data-tip="@(Yesterday at this time)" data-tipv="' + num(before) + '"';
+			return p > 0 ? '<span class="card-delta up"' + title + '>▲ ' + p + ' %</span>' : p < 0 ? '<span class="card-delta down"' + title + '>▼ ' + Math.abs(p) + ' %</span>' : '<span class="card-delta flat"' + title + '>0 %</span>';
+		};
+
+		// The visitors of the last 7 days as a line with its area: the last point (today) is marked
+		var spark = function(days, color) {
+			var w = 280, h = 40, pad = 4;
+			var values = days.map(d => d[2]);
+			var max = Math.max.apply(null, values) || 1;
+			var pts = values.map((v, i) => [Math.round(i * w / (values.length - 1) * 10) / 10, Math.round((h - pad - (v / max) * (h - pad * 2)) * 10) / 10]);
+			var line = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+			var last = pts[pts.length - 1];
+			var prev = pts[pts.length - 2];
+			// Today is not over yet: its part of the line is dashed, the days before are solid
+			var solid = pts.slice(0, -1).map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+			var today = 'M' + prev[0] + ' ' + prev[1] + ' L' + last[0] + ' ' + last[1];
+			// The points for the tooltip of a day (x in the units of the viewBox, y in px, the height is the same)
+			var data = days.map((d, i) => [d[0], d[2], d[1], pts[i][0], pts[i][1]]);
+			return '<div class="card-sparkwrap" data-days="' + Thelpers.encode(JSON.stringify(data)) + '" data-color="' + color + '"><span class="card-guide"></span><span class="card-marker" style="border-color:' + color + '"></span><svg class="card-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none"><path d="' + line + ' L' + w + ' ' + h + ' L0 ' + h + 'Z" fill="' + color + '" fill-opacity="0.12"/><path d="' + solid + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="' + today + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><circle cx="' + (last[0] - 2.5) + '" cy="' + last[1] + '" r="2.5" fill="' + color + '"/></svg></div>';
+		};
+
+		var ago = function(m) {
+			if (!m.last)
+				return '—';
+			if (m.lasthour)
+				return new Date(m.last).format('d. M. HH:00');
+			var s = Math.max(0, Math.round((Date.now() - m.last) / 1000));
+			return s < 60 ? s + ' @(s ago)' : s < 3600 ? Math.round(s / 60) + ' @(min ago)' : s < 86400 ? Math.round(s / 3600) + ' @(h ago)' : new Date(m.last).format('d. M. HH:mm');
+		};
+
+		// The inside of a card: drawn again with new numbers without drawing the list again (that would cancel the search)
+		var card = function(m, index) {
+			var color = COLORS[index % COLORS.length];
+			var name = Thelpers.encode(m.name);
+			var domains = Thelpers.encode(m.domains.join(' · '));
+			var hasdata = m.last || m.days.some(d => d[1]);
+			var builder = [];
+			builder.push('<div class="card-head">');
+			builder.push(m.isdisabled ? '<div class="card-avatar" style="background:#F1F2F4;color:#9AA0A8">' : '<div class="card-avatar" style="background:' + color[0] + ';color:' + color[1] + '">');
+			builder.push(Thelpers.encode(initials(m.name)) + '</div>');
+			builder.push('<div class="card-title"><div class="card-name hellip" data-tip="' + name + '" data-tipcut="1"' + (m.isdisabled ? ' style="color:#909090"' : '') + '>' + name + '</div><div class="card-domains hellip" data-tip="' + domains + '" data-tipcut="1">' + domains + '</div></div>');
+			if (m.isdisabled)
+				builder.push('<span class="card-state paused" data-tip="@(Disabled)" data-tipv="@(The visits of this site are not counted)"><i class="ti ti-pause"></i>@(Disabled)</span>');
+			else
+				builder.push('<span class="card-state' + (m.online ? ' active' : '') + '" data-tip="@(Online now)" data-tipv="@(Different visitors in the last 5 minutes)"><span class="dot"></span>' + num(m.online) + ' @(online)</span>');
+			builder.push('<span class="card-menu exec" data-exec="?/options" data-prevent="true"><i class="ti ti-ellipsis-h"></i></span>');
+			builder.push('</div>');
+			// Both bodies (the numbers with the chart, and the empty one) have the same height, so the footers of a row are in line
+			builder.push('<div class="card-body">');
+			if (hasdata) {
+				builder.push('<div class="card-kpis">');
+				builder.push('<div><div class="card-label">@(Visitors today)</div><div class="card-value">' + num(m.visitors) + delta(m.visitors, m.yvisitors) + '</div></div>');
+				builder.push('<div><div class="card-label">@(Page views today)</div><div class="card-value">' + num(m.views) + delta(m.views, m.yviews) + '</div></div>');
+				builder.push('</div>');
+				builder.push(spark(m.days, m.isdisabled ? '#A3A8B0' : color[2]));
+			} else
+				builder.push('<div class="card-empty"><i class="ti ti-code"></i>@(No visits yet) · <span class="link exec" data-exec="?/copyscript" data-prevent="true">@(Copy the script)</span></div>');
+			builder.push('</div>');
+			var source = m.source && SOURCES[m.source.name];
+			builder.push('<div class="card-foot">');
+			builder.push(source ? '<span data-tip="@(Top source)" data-tipv="@(The most visits in the last 7 days)"><i class="' + source[1] + '"></i>' + source[0] + ' <b>' + m.source.pct + ' %</b></span>' : m.dtcreated ? '<span><i class="ti ti-calendar"></i>@(Added) ' + new Date(m.dtcreated).format('d. M. yyyy') + '</span>' : '<span></span>');
+			builder.push('<span class="card-ago" data-tip="@(Last page view)" data-tipv="' + (m.last ? new Date(m.last).format(m.lasthour ? 'd. M. yyyy, HH:00' : 'd. M. yyyy, HH:mm:ss') : '@(No visits yet)') + '"><i class="ti ti-clock"></i>' + ago(m) + '</span>');
+			builder.push('</div>');
+			return builder.join('');
+		};
+
+		var prepare = function(items) {
+			items.forEach((m, index) => m.html = card(m, index));
+			return items;
+		};
+
+		// Reads the numbers again and draws the inside of each card as it is: drawing the list again would cancel the search
 		exports.online = function() {
 			if (!exports.element.is(':visible'))
 				return;
@@ -103,22 +304,27 @@
 					return;
 				var figures = {};
 				exports.element.find('figure').each(function() {
-					figures[this.getAttribute('data-id')] = $(this);
+					figures[this.getAttribute('data-id')] = this;
 				});
-				for (var m of response) {
+				response.forEach(function(m, index) {
 					var el = figures[m.id];
-					if (el) {
-						el.find('.online').tclass('active', m.online > 0).find('b').text(m.online);
-						el.find('.todayvisitors').text(m.visitors);
-						el.find('.todayviews').text(m.views);
-					}
-				}
+					// A card under the mouse waits for the next time: its tooltip would lose its element
+					if (el && !el.matches(':hover'))
+						el.firstElementChild.innerHTML = card(m, index);
+				});
 			});
 		};
 
 		exports.refresh = function(el) {
 			el && el.find('i').aclass('ti-spin').rclass('ti-spin', 1000);
-			exports.tapi('Sites|browse ERROR', 'items');
+			exports.tapi('Sites|browse ERROR', function(response) {
+				exports.set('items', prepare(response));
+			});
+		};
+
+		exports.copyscript = function() {
+			var code = '<script src="' + location.origin + '/x.min.js" async defer></' + 'script>';
+			navigator.clipboard.writeText(code).then(() => EXEC('-notify/success', '@(The script has been copied. Place it at the bottom of the pages of the site.)'));
 		};
 
 		exports.create = function() {

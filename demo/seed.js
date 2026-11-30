@@ -476,6 +476,22 @@ campaigns.forEach(function(item) {
 	item.views = seen[item.id] || 0;
 	item.clicks = clicked[item.id] || 0;
 });
+// The words of the search of the campaigns, as Campaigns|save writes them (String.toSearch() of Total.js): without
+// diacritics and other characters, lower case, "y" as "i" and no letter twice in a row
+function tosearch(value) {
+	var str = String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z\d\s:]/g, '').trim().toLowerCase();
+	var buf = [];
+	var prev = '';
+	for (var c of str) {
+		c === 'y' && (c = 'i');
+		if (c !== prev)
+			buf.push(c);
+		prev = c;
+	}
+	return buf.join('');
+}
+
+campaigns.forEach(item => item.search = tosearch(item.name));
 Fs.writeFileSync(Path.join(DIR, 'campaigns.nosql'), campaigns.map(item => JSON.stringify(item)).join('\n') + '\n');
 
 var views = docs.filter(doc => doc.site === STORE).reduce((n, doc) => n + doc.views, 0);

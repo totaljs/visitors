@@ -6,3 +6,10 @@
 .pageheader .toolbar { float: right; margin: 15px 0 0 0; }
 .pageheader .toolbar button { height: 30px; font-size: 12px; }
 .monospace { font-family: Menlo, Consolas, monospace; }
+
+/* A very light tint behind the boxes of the pages (the boxes stay white), so they stand out from the page */
+.ui-page { background-color: #F6F8FB; }
+
+/* A toolbar that starts with a badge (ui-bind, e.g. "Disabled" in the detail of a banner): its first button gets the
+   left border and the rounded corners that the template gives to the first child */
+.toolbar > ui-bind:first-child + button { border-left: 1px solid #E0E0E0; border-top-left-radius: var(--radius); border-bottom-left-radius: var(--radius); }
