@@ -1,8 +1,8 @@
-# WebMetrics
+# Visitors
 
 The visits of your websites and their banners in one app. One script on any website, made with Total.js or not, counts its visits without cookies and shows the banners of its campaigns.
 
-WebMetrics starts from [BannerSystem](https://github.com/totaljs/bannersystem) of Total.js, which stays as it is.
+Visitors starts from [BannerSystem](https://github.com/totaljs/bannersystem) of Total.js, which stays as it is.
 
 - Total.js 5 (`total5` beta) with the admin template
 - jComponent v20
@@ -17,14 +17,6 @@ WebMetrics starts from [BannerSystem](https://github.com/totaljs/bannersystem) o
 - Run it: `$ node index.js 8000`
 - Open `http://localhost:8000` and sign in with the default account shown on the sign-in page, then change it in the account menu
 - Set the public address of the app in __Settings__ (it is used by the script for websites)
-
-## The demo
-
-The repository comes with a year of demo data: __Demo Store__, a shop of lamps with visits from search engines, social networks and AI apps, a newsletter peak and a slow hour, and a smaller __Demo Docs__.
-
-1. `npm install` and `npm start` (port 8000), and sign in with the account shown on the sign-in page.
-2. `npm run demo-site`: the demo website on http://localhost:8133, with the script of WebMetrics on every page. Walk it and watch the visits arrive in the page of the site.
-3. `npm run demo` writes the demo data again with the dates up to now. It replaces `databases/memorize_data.json`, `databases/visits.nosql` and `databases/campaigns.nosql`, never the account; stop the app first. Never run it on a server with real data.
 
 ## Connect a website
 

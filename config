@@ -1,17 +1,14 @@
-name                : WebMetrics
-app                 : webmetrics
-icon                : ti ti-chart-line
+name                : Visitors
+app                 : visitors
+icon                : ti ti-users-alt
 cdn                 : /cdn/
 fullmenu            : true
 breadcrumb          : true
 color               : #4285F4
-version             : 2
+version             : 1
 
 $api                : /api/
 $insecure           : false/
 
 // The public address of this app: the script for websites (/x.min.js) uses it
-url                 : https://webmetrics.totaljs.es
-
-// WebMetrics behind Cloudflare (proxied): the country of each visit from CF-IPCountry, the address from CF-Connecting-IP
-// cloudflare          : true
+url                 : https://yourdomain.com
