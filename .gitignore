@@ -1,2 +1,8 @@
 node_modules/
 package-lock.json
+databases/
+.src/
+index.pid
+index.js.json
+index.js.map
+logs/
